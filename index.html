@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Solitaire Collection</title>
+<style>
+*{-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0a4f27;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,0,0,.3);font-size:15px}
+#title{font-weight:700}
+#hud{opacity:.85;font-variant-numeric:tabular-nums}
+#board{position:relative;flex:1;overflow:auto;touch-action:manipulation;background:radial-gradient(ellipse at 50% 30%,#0f7a3c 0%,#0a4f27 80%)}
+footer{display:flex;gap:6px;padding:6px;background:rgba(0,0,0,.3)}
+footer button,.sheet button.act{flex:1;padding:12px 4px;font-size:15px;font-weight:600;border:0;border-radius:10px;background:#f4f4f4;color:#173;cursor:pointer;touch-action:manipulation}
+footer button:active{background:#ddd}
+.card,.slot{position:absolute;box-sizing:border-box;border-radius:calc(var(--cw)*.09)}
+.slot{border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);font-size:calc(var(--cw)*.38);font-weight:700}
+.card{background:#fbfbfb;box-shadow:0 1px 3px rgba(0,0,0,.55);font-weight:700;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:hidden}
+.card .tl{position:absolute;left:5%;top:2%;font-size:calc(var(--cw)*.3);line-height:1.05;white-space:nowrap}
+.card .ct{position:absolute;left:0;right:0;bottom:6%;display:none;justify-content:center;font-size:calc(var(--cw)*.55)}
+.big .card .ct{display:flex}
+.red{color:#c62828}.black{color:#111}
+.down{background:repeating-linear-gradient(45deg,#1b4f9c 0 5px,#2f6bc2 5px 10px);border:2px solid #fff}
+.sel{outline:3px solid #ffd54f;outline-offset:-2px;filter:brightness(1.06)}
+.blocked{filter:brightness(.6)}
+.count{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.6);color:#fff;font-size:calc(var(--cw)*.26);padding:0 .35em;border-radius:6px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:12px}
+.hidden{display:none}
+.sheet{background:#fff;color:#123;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-sizing:border-box}
+.sheet h2{margin:0 0 10px}
+#list button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border:1px solid #cde;border-radius:10px;background:#f6fbf7;cursor:pointer;font-size:15px}
+#list button b{display:block;color:#0a4f27}
+#list button span{display:block;font-size:13px;color:#456}
+#list button em{display:block;font-size:12px;color:#789;font-style:normal;margin-top:2px}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;z-index:20;pointer-events:none}
+#win{text-align:center}
+.cf{position:fixed;top:-30px;font-size:26px;animation:fall 3.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><span id="title"></span><span id="hud"></span></header>
+  <main id="board"></main>
+  <footer>
+    <button id="bUndo">Undo</button>
+    <button id="bNew">New deal</button>
+    <button id="bRestart">Restart</button>
+    <button id="bAuto">Auto</button>
+    <button id="bGames">Games</button>
+  </footer>
+</div>
+<div id="menu" class="overlay hidden"><div class="sheet"><h2>Choose a game</h2><div id="list"></div><button class="act" id="bClose" style="width:100%">Close</button></div></div>
+<div id="win" class="overlay hidden"><div class="sheet"><h2>You win! 🎉</h2><p id="winText"></p><div style="display:flex;gap:8px"><button class="act" id="wNew">New deal</button><button class="act" id="wGames">Games</button></div></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+'use strict';
+const SUIT=['♠','♥','♦','♣'],RK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const red=s=>s===1||s===2;
+const $=id=>document.getElementById(id);
+const last=a=>a[a.length-1];
+const mkRng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
+const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function mkDeck(decks=1){const d=[];for(let k=0;k<decks;k++)for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r,up:false});return d}
+function spDeck(n){const d=[],sl=n===1?[0]:n===2?[0,1]:[0,1,2,3],per=8/sl.length;for(const s of sl)for(let k=0;k<per;k++)for(let r=1;r<=13;r++)d.push({s,r,up:false});return d}
+
+/* ---------- rule helpers ---------- */
+const prv=r=>r===1?13:r-1, nxt=r=>r===13?1:r+1;
+const altDesc=c=>c.every((x,i)=>!i||(x.r===c[i-1].r-1&&red(x.s)!==red(c[i-1].s)));
+const altDescW=c=>c.every((x,i)=>!i||(x.r===prv(c[i-1].r)&&red(x.s)!==red(c[i-1].s)));
+const suitDesc=c=>c.every((x,i)=>!i||(x.r===c[i-1].r-1&&x.s===c[i-1].s));
+const foundUp=(d,cs)=>{if(cs.length!==1)return false;const c=cs[0],t=last(d.cards);return t?(t.s===c.s&&c.r===t.r+1):c.r===1};
+const foundTotal=G=>G.piles.filter(p=>p.kind==='found').reduce((a,p)=>a+p.cards.length,0);
+const adj=(a,b,wrap)=>{const d=Math.abs(a-b);return d===1||(wrap&&d===12)};
+const val=c=>c.r===1?14:c.r;
+function mk(G,kind,x,y,fan='none',o={}){const p={id:G.piles.length,kind,x,y,fan,cards:[],...o};G.piles.push(p);return p}
+function link(G){for(const p of G.piles)if(p.kind==='pyr')p.cov=G.piles.filter(q=>q.kind==='pyr'&&q.row===p.row+1&&Math.abs(q.x-p.x)===.5).map(q=>q.id)}
+const covered=(G,p)=>p.cov.some(id=>G.piles[id].cards.length>0);
+function reveal(G){for(const p of G.piles)if(p.kind==='pyr'&&p.cards.length&&!p.cards[0].up&&!covered(G,p))p.cards[0].up=true}
+function snap(G){
+  if(!G.started){G.started=true;G.t0=Date.now()}
+  G.undo.push(JSON.stringify({c:G.piles.map(p=>p.cards),x:G.extra,m:G.moves}));
+  if(G.undo.length>400)G.undo.shift();
+}
+function drawTo(G,n,recycle){
+  const st=G.piles.find(p=>p.kind==='stock'),wa=G.piles.find(p=>p.kind==='waste');
+  if(st.cards.length){snap(G);for(let i=0;i<n&&st.cards.length;i++){const c=st.cards.pop();c.up=true;wa.cards.push(c)}G.moves++;return true}
+  if(recycle&&wa.cards.length&&(G.extra.redeals===undefined||G.extra.redeals>0)){
+    snap(G);if(G.extra.redeals!==undefined)G.extra.redeals--;
+    while(wa.cards.length){const c=wa.cards.pop();c.up=false;st.cards.push(c)}G.moves++;return true}
+  return false;
+}
+function kDrop(G,cs,d){
+  if(d.kind==='found')return foundUp(d,cs);
+  if(d.kind==='tab'){const t=last(d.cards);return t?(t.up&&red(cs[0].s)!==red(t.s)&&cs[0].r===t.r-1):cs[0].r===13}
+  return false;
+}
+function kPick(G,p,i){
+  const cs=p.cards;
+  if(p.kind==='tab')return cs[i].up&&altDesc(cs.slice(i));
+  if(p.kind==='waste'||p.kind==='found')return i===cs.length-1;
+  return false;
+}
+
+/* ---------- game definitions ---------- */
+const GAMES={};
+const def=(k,o)=>{GAMES[k]=o};
+
+function klondike(draw){return{
+  name:`Klondike (Draw ${draw})`,
+  desc:draw===1?'The classic. Turn one card at a time.':'The classic, harder: turn three cards at a time.',
+  cols:7,recycle:true,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    const st=mk(G,'stock',0,0);mk(G,'waste',1,0,draw===3?'right3':'none');
+    for(let i=0;i<4;i++)mk(G,'found',3+i,0,'none',{label:'A'});
+    const tb=[];for(let i=0;i<7;i++)tb.push(mk(G,'tab',i,1.25,'down',{label:'K'}));
+    for(let j=0;j<7;j++)for(let i=j;i<7;i++){const c=d.pop();c.up=i===j;tb[i].cards.push(c)}
+    st.cards=d;
+  },
+  stock(G){drawTo(G,draw,true)},
+  pick:kPick,drop:kDrop,win:G=>foundTotal(G)===52};}
+def('klondike1',klondike(1));
+def('klondike3',klondike(3));
+
+function spider(n){return{
+  name:`Spider (${n} suit${n>1?'s':''})`,
+  desc:n===1?'Build K to A in one suit. The easy Spider.':n===2?'Two suits. A solid challenge.':'Four suits. Expert level.',
+  cols:10,noAuto:true,
+  setup(G,r){
+    const d=shuffle(spDeck(n),r);const st=mk(G,'stock',0,0);
+    for(let i=0;i<8;i++)mk(G,'found',2+i,0,'none');
+    const tb=[];for(let i=0;i<10;i++)tb.push(mk(G,'tab',i,1.25,'down'));
+    tb.forEach((t,i)=>{const k=i<4?6:5;for(let j=0;j<k;j++){const c=d.pop();c.up=j===k-1;t.cards.push(c)}});
+    st.cards=d;
+  },
+  stock(G){
+    const st=G.piles.find(p=>p.kind==='stock');
+    if(!st.cards.length){toast('No more cards to deal');return}
+    const tabs=G.piles.filter(p=>p.kind==='tab');
+    if(tabs.some(t=>!t.cards.length)){toast('Fill every empty column first');return}
+    snap(G);for(const t of tabs){const c=st.cards.pop();c.up=true;t.cards.push(c)}
+    G.moves++;spiderDone(G);
+  },
+  pick:(G,p,i)=>p.kind==='tab'&&p.cards[i].up&&suitDesc(p.cards.slice(i)),
+  drop:(G,cs,d)=>{if(d.kind!=='tab')return false;const t=last(d.cards);return !t||t.r===cs[0].r+1},
+  after:G=>spiderDone(G),
+  win:G=>G.piles.filter(p=>p.kind==='found'&&p.cards.length).length===8};}
+function spiderDone(G){
+  let again=true;
+  while(again){again=false;
+    for(const p of G.piles){
+      if(p.kind!=='tab'||p.cards.length<13)continue;
+      const run=p.cards.slice(-13);
+      if(run[0].r===13&&run.every(c=>c.up)&&suitDesc(run)){
+        const f=G.piles.find(q=>q.kind==='found'&&!q.cards.length);
+        p.cards.length-=13;f.cards.push(...run);
+        const t=last(p.cards);if(t)t.up=true;again=true;
+      }
+    }
+  }
+}
+def('spider1',spider(1));def('spider2',spider(2));def('spider4',spider(4));
+
+def('freecell',{
+  name:'FreeCell',desc:'Every deal is open. Use the four free cells wisely.',cols:8,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    for(let i=0;i<4;i++)mk(G,'cell',i,0);
+    for(let i=0;i<4;i++)mk(G,'found',4+i,0,'none',{label:'A'});
+    const tb=[];for(let i=0;i<8;i++)tb.push(mk(G,'tab',i,1.25,'down'));
+    d.forEach((c,i)=>{c.up=true;tb[i%8].cards.push(c)});
+  },
+  pick:(G,p,i)=>p.kind==='tab'?altDesc(p.cards.slice(i)):(p.kind==='cell'||p.kind==='found')&&i===p.cards.length-1,
+  drop(G,cs,d){
+    const t=last(d.cards);
+    if(d.kind==='found')return foundUp(d,cs);
+    if(d.kind==='cell')return cs.length===1&&!t;
+    if(d.kind==='tab'){
+      const free=G.piles.filter(p=>p.kind==='cell'&&!p.cards.length).length;
+      const emp=G.piles.filter(p=>p.kind==='tab'&&!p.cards.length&&p!==d).length;
+      if(cs.length>(free+1)*Math.pow(2,emp))return false;
+      return !t||(red(cs[0].s)!==red(t.s)&&cs[0].r===t.r-1);
+    }
+    return false;
+  },
+  win:G=>foundTotal(G)===52});
+
+def('yukon',{
+  name:'Yukon',desc:'Like Klondike, but you can move any face-up card along with everything on top of it.',cols:7,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    for(let i=0;i<4;i++)mk(G,'found',3+i,0,'none',{label:'A'});
+    const tb=[];for(let i=0;i<7;i++)tb.push(mk(G,'tab',i,1.25,'down',{label:'K'}));
+    tb.forEach((t,i)=>{
+      for(let j=0;j<i;j++)t.cards.push(d.pop());
+      const n=i?5:1;for(let j=0;j<n;j++){const c=d.pop();c.up=true;t.cards.push(c)}
+    });
+  },
+  pick:(G,p,i)=>p.kind==='tab'?p.cards[i].up:(p.kind==='found'&&i===p.cards.length-1),
+  drop:kDrop,win:G=>foundTotal(G)===52});
+
+function fillTabs(G){
+  const rs=G.piles.find(p=>p.kind==='reserve');
+  for(const t of G.piles)if(t.kind==='tab'&&!t.cards.length&&rs.cards.length){const c=rs.cards.pop();c.up=true;t.cards.push(c)}
+  const tp=last(rs.cards);if(tp)tp.up=true;
+}
+def('canfield',{
+  name:'Canfield',desc:'Build up from a random base card. 13-card reserve, draw three, wrap-around sequences.',cols:7,recycle:true,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    const st=mk(G,'stock',0,0);mk(G,'waste',1,0,'right3');
+    const fs=[];for(let i=0;i<4;i++)fs.push(mk(G,'found',3+i,0,'none'));
+    const rs=mk(G,'reserve',0,1.25,'none');
+    const tb=[];for(let i=0;i<4;i++)tb.push(mk(G,'tab',2+i,1.25,'down'));
+    for(let i=0;i<13;i++)rs.cards.push(d.pop());
+    last(rs.cards).up=true;
+    const b=d.pop();b.up=true;fs[0].cards.push(b);G.extra.base=b.r;fs.forEach(f=>f.label=RK[b.r]);
+    tb.forEach(t=>{const c=d.pop();c.up=true;t.cards.push(c)});
+    st.cards=d;
+  },
+  stock(G){drawTo(G,3,true)},
+  pick:(G,p,i)=>p.kind==='tab'?p.cards[i].up&&altDescW(p.cards.slice(i)):(p.kind==='waste'||p.kind==='reserve'||p.kind==='found')&&i===p.cards.length-1,
+  drop(G,cs,d,s){
+    if(d.kind==='found'){
+      if(cs.length!==1||d.cards.length>=13)return false;
+      const c=cs[0],t=last(d.cards);
+      if(t)return t.s===c.s&&c.r===nxt(t.r);
+      return c.r===G.extra.base&&!G.piles.some(q=>q.kind==='found'&&q!==d&&q.cards.length&&q.cards[0].s===c.s);
+    }
+    if(d.kind==='tab'){
+      const t=last(d.cards);
+      if(t)return t.up&&red(cs[0].s)!==red(t.s)&&cs[0].r===prv(t.r);
+      return s.kind==='reserve'||!G.piles.find(q=>q.kind==='reserve').cards.length;
+    }
+    return false;
+  },
+  after:G=>fillTabs(G),
+  win:G=>foundTotal(G)===52});
+
+def('fortythieves',{
+  name:'Forty Thieves',desc:'Two decks. Build down by suit, one card at a time. One pass through the stock.',cols:10,
+  setup(G,r){
+    const d=shuffle(mkDeck(2),r);
+    const st=mk(G,'stock',0,0);mk(G,'waste',1,0,'none');
+    for(let i=0;i<8;i++)mk(G,'found',2+i,0,'none',{label:'A'});
+    for(let i=0;i<10;i++){const t=mk(G,'tab',i,1.25,'down');for(let j=0;j<4;j++){const c=d.pop();c.up=true;t.cards.push(c)}}
+    st.cards=d;
+  },
+  stock(G){drawTo(G,1,false)},
+  pick:(G,p,i)=>(p.kind==='tab'||p.kind==='waste'||p.kind==='found')&&i===p.cards.length-1,
+  drop(G,cs,d){
+    if(cs.length!==1)return false;
+    if(d.kind==='found')return foundUp(d,cs);
+    if(d.kind==='tab'){const t=last(d.cards);return !t||(t.s===cs[0].s&&cs[0].r===t.r-1)}
+    return false;
+  },
+  win:G=>foundTotal(G)===104});
+
+def('pyramid',{
+  name:'Pyramid',desc:'Remove pairs that add up to 13. Kings go on their own. Two redeals.',cols:7,noAuto:true,recycle:true,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    for(let rr=0;rr<7;rr++)for(let c=0;c<=rr;c++){const p=mk(G,'pyr',3-rr/2+c,rr*.5,'none',{row:rr,noslot:true});const cd=d.pop();cd.up=true;p.cards.push(cd)}
+    link(G);
+    const st=mk(G,'stock',0,4);mk(G,'waste',1.15,4);
+    st.cards=d;G.extra.redeals=2;
+  },
+  click(G,pid,i){
+    const p=G.piles[pid];
+    if(p.kind==='stock'){G.sel=null;drawTo(G,1,true);return}
+    const t=last(p.cards);if(!t)return;
+    if(p.kind==='pyr'&&covered(G,p))return;
+    if(t.r===13){snap(G);p.cards.pop();G.sel=null;G.moves++;return}
+    if(G.sel){
+      if(G.sel.pid===pid){G.sel=null;return}
+      const q=G.piles[G.sel.pid],qt=last(q.cards);
+      if(qt&&qt.r+t.r===13){snap(G);q.cards.pop();p.cards.pop();G.sel=null;G.moves++;return}
+    }
+    G.sel={pid,idx:p.cards.length-1};
+  },
+  win:G=>G.piles.every(p=>p.kind!=='pyr'||!p.cards.length)});
+
+def('tripeaks',{
+  name:'TriPeaks',desc:'Clear three peaks. Tap cards one rank above or below the waste card. Aces and kings wrap.',cols:10,noAuto:true,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    const rows=[[1.5,4.5,7.5],[1,2,4,5,7,8],[.5,1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5],[0,1,2,3,4,5,6,7,8,9]];
+    rows.forEach((xs,ri)=>xs.forEach(x=>{const p=mk(G,'pyr',x,ri*.55,'none',{row:ri,noslot:true});const c=d.pop();c.up=ri===3;p.cards.push(c)}));
+    link(G);
+    const st=mk(G,'stock',3.6,2.8);const wa=mk(G,'waste',5.4,2.8);
+    const w=d.pop();w.up=true;wa.cards.push(w);st.cards=d;
+  },
+  click(G,pid){
+    const p=G.piles[pid];
+    if(p.kind==='stock'){drawTo(G,1,false);return}
+    if(p.kind!=='pyr'||!p.cards.length||covered(G,p))return;
+    const wa=G.piles.find(q=>q.kind==='waste'),w=last(wa.cards),c=p.cards[0];
+    if(w&&c.up&&adj(c.r,w.r,true)){snap(G);wa.cards.push(p.cards.pop());G.moves++;reveal(G)}
+  },
+  win:G=>G.piles.every(p=>p.kind!=='pyr'||!p.cards.length)});
+
+def('golf',{
+  name:'Golf',desc:'Clear all seven columns. Tap an exposed card one rank above or below the waste card.',cols:7,noAuto:true,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    for(let i=0;i<7;i++){const t=mk(G,'tab',i,0,'down');for(let j=0;j<5;j++){const c=d.pop();c.up=true;t.cards.push(c)}}
+    const st=mk(G,'stock',2,2.1);const wa=mk(G,'waste',3.2,2.1);
+    const w=d.pop();w.up=true;wa.cards.push(w);st.cards=d;
+  },
+  click(G,pid,i){
+    const p=G.piles[pid];
+    if(p.kind==='stock'){drawTo(G,1,false);return}
+    if(p.kind!=='tab'||i!==p.cards.length-1)return;
+    const wa=G.piles.find(q=>q.kind==='waste'),w=last(wa.cards),c=last(p.cards);
+    if(w&&adj(c.r,w.r,false)){snap(G);wa.cards.push(p.cards.pop());G.moves++}
+  },
+  win:G=>G.piles.every(p=>p.kind!=='tab'||!p.cards.length)});
+
+def('acesup',{
+  name:'Aces Up',desc:'Discard any top card when a higher card of the same suit is showing. Aces are high. Keep only the aces.',cols:7,noAuto:true,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    const st=mk(G,'stock',0,0);
+    for(let i=0;i<4;i++)mk(G,'tab',1.5+i,0,'down');
+    mk(G,'found',6,0,'none',{label:'✓'});
+    for(const t of G.piles.filter(p=>p.kind==='tab')){const c=d.pop();c.up=true;t.cards.push(c)}
+    st.cards=d;
+  },
+  click(G,pid,i){
+    const p=G.piles[pid];
+    if(p.kind==='stock'){
+      if(!p.cards.length)return;
+      snap(G);G.sel=null;
+      for(const t of G.piles.filter(q=>q.kind==='tab'))if(p.cards.length){const c=p.cards.pop();c.up=true;t.cards.push(c)}
+      G.moves++;return;
+    }
+    if(p.kind!=='tab')return;
+    if(!p.cards.length){
+      if(G.sel){snap(G);const sp=G.piles[G.sel.pid];p.cards.push(sp.cards.pop());G.sel=null;G.moves++}
+      return;
+    }
+    if(i!==p.cards.length-1)return;
+    if(G.sel&&G.sel.pid===pid){G.sel=null;return}
+    const c=last(p.cards),dis=G.piles.find(q=>q.kind==='found');
+    if(G.piles.some(q=>q.kind==='tab'&&q!==p&&q.cards.length&&last(q.cards).s===c.s&&val(last(q.cards))>val(c))){
+      snap(G);dis.cards.push(p.cards.pop());G.moves++;G.sel=null;return;
+    }
+    G.sel=p.cards.length>1?{pid,idx:i}:null;
+  },
+  win:G=>G.piles.find(p=>p.kind==='found').cards.length===48});
+
+const ORDER=['klondike1','klondike3','spider1','spider2','spider4','freecell','yukon','canfield','fortythieves','pyramid','tripeaks','golf','acesup'];
+
+/* ---------- engine ---------- */
+let G=null,stats={};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+stats=LS('solcol.stats')||{};
+
+let toastT=0;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hidden'),1700)}
+
+function tryMove(G,spid,idx,dpid){
+  if(spid===dpid)return false;
+  const sp=G.piles[spid],dp=G.piles[dpid],cs=sp.cards.slice(idx);
+  if(!cs.length||!G.def.drop(G,cs,dp,sp))return false;
+  snap(G);
+  sp.cards.length=idx;dp.cards.push(...cs);
+  if(sp.kind==='tab'){const t=last(sp.cards);if(t&&!t.up)t.up=true}
+  if(G.def.after)G.def.after(G,sp,dp);
+  G.moves++;
+  return true;
+}
+function autoFound(G,pid){
+  const p=G.piles[pid],idx=p.cards.length-1;
+  for(const f of G.piles)if(f.kind==='found'&&f.id!==pid&&tryMove(G,pid,idx,f.id))return true;
+  return false;
+}
+function autoStep(G){
+  for(const p of G.piles){
+    if(!['tab','waste','cell','reserve'].includes(p.kind)||!p.cards.length)continue;
+    const i=p.cards.length-1;
+    if(!p.cards[i].up||!G.def.pick(G,p,i))continue;
+    if(autoFound(G,p.id))return true;
+  }
+  return false;
+}
+function click(pid,idx){
+  if(G.won)return;
+  const p=G.piles[pid],D=G.def;
+  if(D.click){D.click(G,pid,idx);return}
+  if(p.kind==='stock'){G.sel=null;D.stock(G);return}
+  if(G.sel){
+    const s=G.sel;
+    if(s.pid===pid&&s.idx===idx){G.sel=null;if(idx===p.cards.length-1)autoFound(G,pid);return}
+    if(tryMove(G,s.pid,s.idx,pid)){G.sel=null;return}
+  }
+  G.sel=null;
+  if(idx>=0&&p.cards[idx]&&p.cards[idx].up&&D.pick(G,p,idx))G.sel={pid,idx};
+}
+function act(fn){
+  fn();render();
+  if(!G.won&&G.def.win(G)){G.won=true;win()}
+  hud();
+}
+function undo(){
+  if(!G.undo.length||G.won)return;
+  const s=JSON.parse(G.undo.pop());
+  G.piles.forEach((p,i)=>p.cards=s.c[i]);G.extra=s.x;G.moves=s.m;G.sel=null;
+  render();hud();
+}
+function auto(){
+  if(G.won||G.def.noAuto){toast('Auto is not used in this game');return}
+  G.sel=null;let n=0;
+  const step=()=>{
+    let moved=false;act(()=>{moved=autoStep(G)});
+    if(moved){n++;if(!G.won)setTimeout(step,70)}else if(!n)toast('No cards can go to the foundations yet');
+  };
+  step();
+}
+function leave(){
+  if(G&&G.moves>0&&!G.won&&!G.counted){const s=stats[G.key]=stats[G.key]||{p:0,w:0};s.p++;G.counted=true;LS('solcol.stats',stats)}
+}
+function start(key,seed,count=true){
+  if(count)leave();
+  const def=GAMES[key];
+  const s=seed===undefined?((Math.random()*2147483647)|0):seed;
+  G={key,def,seed:s,piles:[],moves:0,undo:[],sel:null,extra:{},won:false,started:false,t0:0,tEnd:0,counted:false};
+  def.setup(G,mkRng(s));
+  if(G.def.after&&key==='canfield')fillTabs(G);
+  LS('solcol.last',key);
+  $('win').classList.add('hidden');
+  render();hud();
+}
+function win(){
+  G.tEnd=Date.now();
+  const s=stats[G.key]=stats[G.key]||{p:0,w:0};s.p++;s.w++;
+  const t=Math.round((G.tEnd-G.t0)/1000);if(!s.best||t<s.best)s.best=t;
+  G.counted=true;LS('solcol.stats',stats);
+  $('winText').textContent=`${G.def.name} solved in ${G.moves} moves and ${fmt(t)}.`;
+  $('win').classList.remove('hidden');confetti();
+}
+function confetti(){
+  const w=$('win');
+  for(let i=0;i<40;i++){
+    const e=document.createElement('i');e.className='cf';e.textContent=SUIT[i%4];
+    e.style.left=Math.random()*100+'%';e.style.animationDelay=Math.random()*1.5+'s';
+    e.style.color=(i%4===1||i%4===2)?'#ef5350':'#fff';
+    w.appendChild(e);setTimeout(()=>e.remove(),5000);
+  }
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function hud(){
+  const t=G.started?Math.floor(((G.won?G.tEnd:Date.now())-G.t0)/1000):0;
+  $('hud').textContent=`${G.moves} moves · ${fmt(t)}`;
+  $('title').textContent=G.def.name;
+}
+
+/* ---------- rendering ---------- */
+function slotLabel(p){
+  if(p.kind==='stock')return G.extra.redeals!==undefined?'↻'+G.extra.redeals:(G.def.recycle?'↻':'');
+  return p.label||'';
+}
+function render(){
+  const b=$('board'),W=b.clientWidth,H=b.clientHeight,D=G.def;
+  const pad=Math.max(4,Math.round(W*.012));
+  const pitch=Math.min((W-2*pad)/D.cols,112);
+  const cw=Math.floor(pitch*.92),ch=Math.floor(cw*1.4);
+  const ox=(W-pitch*D.cols)/2+(pitch-cw)/2,rowH=ch*1.12;
+  b.style.setProperty('--cw',cw+'px');b.classList.toggle('big',cw>=46);
+  const card=(c,p,i,x,y)=>{
+    const cls=[c.up?(red(c.s)?'red':'black'):'down'];
+    if(G.sel&&G.sel.pid===p.id&&i>=G.sel.idx)cls.push('sel');
+    if(p.cov&&covered(G,p))cls.push('blocked');
+    const inner=c.up?`<span class="tl">${RK[c.r]}${SUIT[c.s]}</span><span class="ct">${SUIT[c.s]}</span>`:'';
+    const badge=(p.kind==='stock'||p.kind==='reserve')&&i===p.cards.length-1&&p.cards.length>1?`<span class="count">${p.cards.length}</span>`:'';
+    return `<div class="card ${cls.join(' ')}" data-p="${p.id}" data-i="${i}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px">${inner}${badge}</div>`;
+  };
+  let h='';
+  for(const p of G.piles){
+    if(p.noslot)continue;
+    h+=`<div class="slot" data-p="${p.id}" data-i="-1" style="left:${ox+p.x*pitch}px;top:${pad+p.y*rowH}px;width:${cw}px;height:${ch}px">${slotLabel(p)}</div>`;
+  }
+  for(const p of G.piles){
+    const n=p.cards.length;if(!n)continue;
+    const x0=ox+p.x*pitch,y0=pad+p.y*rowH;
+    if(p.fan==='none'){h+=card(p.cards[n-1],p,n-1,x0,y0)}
+    else if(p.fan==='right3'){
+      const s=Math.max(0,n-3);
+      for(let i=s;i<n;i++)h+=card(p.cards[i],p,i,x0+(i-s)*cw*.24,y0);
+    }else{
+      const dU=Math.max(cw*.3,15),dD=Math.max(cw*.12,6);
+      let need=0;for(let i=0;i<n-1;i++)need+=p.cards[i].up?dU:dD;
+      const avail=H-y0-ch-pad,sc=need>avail&&avail>20?Math.max(.45,avail/need):1;
+      let y=y0;
+      for(let i=0;i<n;i++){h+=card(p.cards[i],p,i,x0,y);y+=(p.cards[i].up?dU:dD)*sc}
+    }
+  }
+  b.innerHTML=h;
+}
+
+/* ---------- UI wiring ---------- */
+function showMenu(){
+  const l=$('list');let h='';
+  for(const k of ORDER){
+    const g=GAMES[k],s=stats[k]||{p:0,w:0};
+    h+=`<button data-k="${k}"><b>${g.name}</b><span>${g.desc}</span><em>Won ${s.w} of ${s.p}${s.best?' · best '+fmt(s.best):''}</em></button>`;
+  }
+  l.innerHTML=h;$('menu').classList.remove('hidden');
+}
+$('list').addEventListener('click',e=>{
+  const t=e.target.closest('[data-k]');if(!t)return;
+  $('menu').classList.add('hidden');start(t.dataset.k);
+});
+$('board').addEventListener('click',e=>{
+  const t=e.target.closest('[data-p]');if(!t)return;
+  act(()=>click(+t.dataset.p,+t.dataset.i));
+});
+$('bUndo').addEventListener('click',undo);
+$('bNew').addEventListener('click',()=>start(G.key));
+$('bRestart').addEventListener('click',()=>start(G.key,G.seed,false));
+$('bAuto').addEventListener('click',auto);
+$('bGames').addEventListener('click',showMenu);
+$('bClose').addEventListener('click',()=>$('menu').classList.add('hidden'));
+$('wNew').addEventListener('click',()=>start(G.key));
+$('wGames').addEventListener('click',()=>{$('win').classList.add('hidden');showMenu()});
+window.addEventListener('resize',()=>{if(G)render()});
+setInterval(()=>{if(G&&!G.won&&G.started)hud()},1000);
+
+start(GAMES[LS('solcol.last')]?LS('solcol.last'):'klondike1');
+</script>
+</body>
+</html>
