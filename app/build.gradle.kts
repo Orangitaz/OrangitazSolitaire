@@ -10,8 +10,9 @@ android {
         applicationId = "com.orangitaz.solitaire"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // CI passes these in; defaults are used for local builds.
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("appVersion") as String?) ?: "1.0"
     }
 
     signingConfigs {

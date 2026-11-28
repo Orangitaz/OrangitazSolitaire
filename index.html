@@ -25,6 +25,7 @@ footer button:active{background:#ddd}
 .down{background:repeating-linear-gradient(45deg,#1b4f9c 0 5px,#2f6bc2 5px 10px);border:2px solid #fff}
 .sel{outline:3px solid #ffd54f;outline-offset:-2px;filter:brightness(1.06)}
 .blocked{filter:brightness(.6)}
+.blocked .ct{display:none}
 .count{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.6);color:#fff;font-size:calc(var(--cw)*.26);padding:0 .35em;border-radius:6px}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:12px}
 .hidden{display:none}
@@ -353,6 +354,8 @@ def('acesup',{
   },
   win:G=>G.piles.find(p=>p.kind==='found').cards.length===48});
 
+const VU={klondike1:4.6,klondike3:4.6,spider1:4.8,spider2:4.8,spider4:4.8,freecell:4.8,yukon:5,canfield:4.6,fortythieves:4.6,pyramid:5.6,tripeaks:4.3,golf:3.6,acesup:3.6};
+for(const k in VU)GAMES[k].vu=VU[k];
 const ORDER=['klondike1','klondike3','spider1','spider2','spider4','freecell','yukon','canfield','fortythieves','pyramid','tripeaks','golf','acesup'];
 
 /* ---------- engine ---------- */
@@ -438,9 +441,9 @@ function start(key,seed,count=true){
 function win(){
   G.tEnd=Date.now();
   const s=stats[G.key]=stats[G.key]||{p:0,w:0};s.p++;s.w++;
-  const t=Math.round((G.tEnd-G.t0)/1000);if(!s.best||t<s.best)s.best=t;
+  const t=Math.round((G.tEnd-G.t0)/1000);if(s.best===undefined||t<s.best)s.best=t;
   G.counted=true;LS('solcol.stats',stats);
-  $('winText').textContent=`${G.def.name} solved in ${G.moves} moves and ${fmt(t)}.`;
+  $('winText').textContent=`${G.def.name} solved in ${G.moves} move${G.moves===1?'':'s'} and ${fmt(t)}.`;
   $('win').classList.remove('hidden');confetti();
 }
 function confetti(){
@@ -467,8 +470,11 @@ function slotLabel(p){
 function render(){
   const b=$('board'),W=b.clientWidth,H=b.clientHeight,D=G.def;
   const pad=Math.max(4,Math.round(W*.012));
-  const pitch=Math.min((W-2*pad)/D.cols,112);
-  const cw=Math.floor(pitch*.92),ch=Math.floor(cw*1.4);
+  let pitch=Math.min((W-2*pad)/D.cols,112);
+  let cw=Math.floor(pitch*.92);
+  const hcw=Math.floor(((H-2*pad)/(D.vu||5))/1.4);
+  if(hcw<cw){cw=Math.max(hcw,24);pitch=cw/.92}
+  const ch=Math.floor(cw*1.4);
   const ox=(W-pitch*D.cols)/2+(pitch-cw)/2,rowH=ch*1.12;
   b.style.setProperty('--cw',cw+'px');b.classList.toggle('big',cw>=46);
   const card=(c,p,i,x,y)=>{
@@ -507,7 +513,7 @@ function showMenu(){
   const l=$('list');let h='';
   for(const k of ORDER){
     const g=GAMES[k],s=stats[k]||{p:0,w:0};
-    h+=`<button data-k="${k}"><b>${g.name}</b><span>${g.desc}</span><em>Won ${s.w} of ${s.p}${s.best?' · best '+fmt(s.best):''}</em></button>`;
+    h+=`<button data-k="${k}"><b>${g.name}</b><span>${g.desc}</span><em>Won ${s.w} of ${s.p}${s.best!==undefined?' · best '+fmt(s.best):''}</em></button>`;
   }
   l.innerHTML=h;$('menu').classList.remove('hidden');
 }
@@ -516,7 +522,8 @@ $('list').addEventListener('click',e=>{
   $('menu').classList.add('hidden');start(t.dataset.k);
 });
 $('board').addEventListener('click',e=>{
-  const t=e.target.closest('[data-p]');if(!t)return;
+  const t=e.target.closest('[data-p]');
+  if(!t){if(G.sel){G.sel=null;render()}return}
   act(()=>click(+t.dataset.p,+t.dataset.i));
 });
 $('bUndo').addEventListener('click',undo);
