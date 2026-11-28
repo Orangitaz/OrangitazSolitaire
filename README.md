@@ -17,6 +17,10 @@ Wins, games played and best times are saved per variant in the browser's local s
 
 ## Android APK
 
-Every push to `main` builds a debug APK with GitHub Actions (`.github/workflows/android.yml`). Download `Solitaire.apk` from the repo's **Releases** page (the `latest` release) or from the workflow run's artifacts, then install it on your phone. You may need to allow installs from your browser or file manager the first time.
+Every push to `main` builds a release APK with GitHub Actions (`.github/workflows/android.yml`). Download `Solitaire.apk` from the repo's **Releases** page (the `latest` release) or from the workflow run's artifacts, then install it on your phone. You may need to allow installs from your browser or file manager the first time.
 
-The app is a thin WebView wrapper around `index.html`. To build locally, copy `index.html` to `app/src/main/assets/index.html` and run `gradle assembleDebug` (Android SDK and JDK 17 required).
+### Signing
+
+To sign with the same key as the other card game apps, add these repository secrets (Settings, Secrets and variables, Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Without them the build falls back to a throwaway debug key.
+
+The app is a thin WebView wrapper around `index.html`. To build locally, copy `index.html` to `app/src/main/assets/index.html` and run `gradle assembleRelease` (Android SDK and JDK 17 required).
