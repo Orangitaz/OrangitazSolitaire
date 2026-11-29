@@ -404,7 +404,7 @@ def('fortythieves',{
 const mvDraw=(G,txt)=>{const st=G.piles.find(p=>p.kind==='stock');return{taps:[[st.id,0]],draw:true,score:1,text:txt}};
 
 def('pyramid',{
-  name:'Pyramid',desc:'Remove pairs that add up to 13. Kings go on their own. Two redeals.',cols:7,vu:5.6,noAuto:true,recycle:true,
+  name:'Pyramid',desc:'Remove pairs that add up to 13. Kings go on their own. Two redeals.',cols:7,vu:5.6,noAuto:true,recycle:true,dragAnywhere:true,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     for(let rr=0;rr<7;rr++)for(let c=0;c<=rr;c++){const p=mk(G,'pyr',3-rr/2+c,rr*.5,'none',{row:rr,noslot:true});const cd=d.pop();cd.up=true;p.cards.push(cd)}
@@ -489,7 +489,7 @@ def('golf',{
 
 const acesDiscardable=(G,p)=>{const c=last(p.cards);return !!c&&G.piles.some(q=>q.kind==='tab'&&q!==p&&q.cards.length&&last(q.cards).s===c.s&&val(last(q.cards))>val(c))};
 def('acesup',{
-  name:'Aces Up',desc:'Discard any top card when a higher card of the same suit is showing. Aces are high. Keep only the aces.',cols:7,vu:3.6,noAuto:true,stockText:'Deal four cards',
+  name:'Aces Up',desc:'Discard any top card when a higher card of the same suit is showing. Aces are high. Keep only the aces.',cols:7,vu:3.6,noAuto:true,stockText:'Deal four cards',dragAnywhere:true,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     const st=mk(G,'stock',0,0);
@@ -1019,11 +1019,19 @@ board.addEventListener('click',e=>{
 board.addEventListener('pointerdown',e=>{
   if(!G||G.won||G.finishing||(e.pointerType==='mouse'&&e.button!==0))return;
   const t=e.target.closest('.card[data-p]');
-  if(!t||G.def.click||!G.def.pick)return;
+  if(!t||(!G.def.click&&!G.def.pick))return;
   const pid=+t.dataset.p,idx=+t.dataset.i,p=G.piles[pid];
   if(p.kind==='stock')return;
   const c=p.cards[idx];
-  if(!c||!c.up||!G.def.pick(G,p,idx))return;
+  if(!c||!c.up)return;
+  if(G.def.click){
+    // tap games: a card can be dragged if some move uses it; the drop decides which move
+    if(idx!==p.cards.length-1||(p.cov&&covered(G,p)))return;
+    const mv=listMoves(G).filter(m=>!m.draw&&m.taps.some(tp=>tp[0]===pid));
+    if(!mv.length)return;
+    drag={pid,idx,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,tapMoves:mv};return;
+  }
+  if(!G.def.pick(G,p,idx))return;
   drag={pid,idx,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false};
 });
 function startDrag(){
@@ -1049,12 +1057,26 @@ window.addEventListener('pointermove',e=>{
   if(!drag.on){if(dx*dx+dy*dy<64||!startDrag())return}
   drag.dx=dx;drag.dy=dy;drag.box.style.transform='translate('+dx+'px,'+dy+'px)';
 });
+// For the tap games: which move does dropping this card on pile dp mean?
+function tapMoveFor(d,dp){
+  const m=d.tapMoves.find(m=>m.taps.length===2
+    ?((m.taps[0][0]===d.pid&&m.taps[1][0]===dp.id)||(m.taps[1][0]===d.pid&&m.taps[0][0]===dp.id))
+    :(m.taps[0][0]===d.pid&&(dp.kind==='waste'||dp.kind==='found')));
+  if(m)return m;
+  // "move to an empty column": any empty column will do, not just the first one the hint lists
+  if(dp.kind==='tab'&&!dp.cards.length){
+    const e=d.tapMoves.find(x=>x.taps.length===2&&x.taps[0][0]===d.pid&&x.taps[1][1]===-1);
+    if(e)return{taps:[e.taps[0],[dp.id,-1]]};
+  }
+  return null;
+}
 function dropTarget(d,px,py){
   const sp=G.piles[d.pid],cs=sp.cards.slice(d.idx),r0=d.rects[0];
   const gr={l:r0.left+d.dx,t:r0.top+d.dy,r:r0.right+d.dx,b:r0.bottom+d.dy},area=r0.width*r0.height;
   let best=null,bs=0;
   for(const dp of G.piles){
-    if(dp.id===d.pid||dp.kind==='stock'||dp.kind==='waste'||!G.def.drop(G,cs,dp,sp))continue;
+    if(dp.id===d.pid||dp.kind==='stock')continue;
+    if(d.tapMoves?!tapMoveFor(d,dp):(dp.kind==='waste'||!G.def.drop(G,cs,dp,sp)))continue;
     let L=1e9,T=1e9,R=-1e9,B=-1e9;
     board.querySelectorAll('[data-p="'+dp.id+'"]').forEach(el=>{const r=el.getBoundingClientRect();L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom)});
     if(L>R)continue;
@@ -1074,7 +1096,11 @@ window.addEventListener('pointerup',e=>{
   noClickUntil=performance.now()+350;
   const tgt=dropTarget(d,e.clientX,e.clientY);
   endDrag(d);
-  if(tgt!==null)act(()=>{tryMove(G,d.pid,d.idx,tgt)});
+  if(d.tapMoves){
+    let m=tgt!==null?tapMoveFor(d,G.piles[tgt]):null;
+    if(!m&&G.def.dragAnywhere)m=d.tapMoves.find(x=>x.taps.length===1)||null;
+    if(m)act(()=>{G.sel=null;applyTaps(G,m.taps)});
+  }else if(tgt!==null)act(()=>{tryMove(G,d.pid,d.idx,tgt)});
 });
 window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){if(drag.on)endDrag(drag);drag=null}});
 

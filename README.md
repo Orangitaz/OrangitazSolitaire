@@ -8,7 +8,7 @@ Klondike (Draw 1, Draw 3, and Draw 3 with 3 passes), Spider (1, 2 and 4 suits), 
 
 ## Playing
 
-- **Move cards** by dragging them, or tap a card and then tap where it should go. Tap a selected card again to send it to a foundation if it fits. Pyramid, TriPeaks, Golf and Aces Up work by tapping cards.
+- **Move cards** by dragging them, or tap a card and then tap where it should go. Tap a selected card again to send it to a foundation if it fits. In Pyramid, TriPeaks, Golf and Aces Up you can tap a card to play it, or drag it onto its partner, the waste pile, the discard pile or an empty column.
 - **Hint** highlights a good move (press again for the next best). If nothing useful is left, a banner says so and offers Undo or a new deal.
 - **Auto** moves every available card to the foundations as a single undo step. When a game can no longer be lost, it finishes itself (turn this off in Settings; tap the screen to stop it).
 - **Undo** goes back one move at a time.
