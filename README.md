@@ -20,7 +20,7 @@ Wins, games played and best times are kept per game in the browser's local stora
 
 ## Android APK
 
-Every push to `main` builds a release APK with GitHub Actions (`.github/workflows/android.yml`). Download `Solitaire.apk` from the repo's **Releases** page (the `latest` release), then install it. You may need to allow installs from your browser or file manager the first time. The app can check for newer builds itself (Menu, Check for updates) and links you to the download.
+Every push to `main` builds a release APK with GitHub Actions (`.github/workflows/android.yml`). Download `Solitaire-<version>.apk` (for example `Solitaire-1.0.6.apk`) from the repo's **Releases** page (the `latest` release, which always holds just the newest build), then install it. You may need to allow installs from your browser or file manager the first time. The app can check for newer builds itself (Menu, Check for updates) and links you to the download.
 
 The app is a thin WebView wrapper around `index.html`. It serves the page from a virtual https origin (so saved games and the update check work), keeps the screen on, and handles the back button.
 

@@ -928,7 +928,7 @@ function buzz(p){
 }
 
 /* ---------- updates (Android app only) ---------- */
-const REPO='Orangitaz/OrangitazSolitaire',APK_FALLBACK='https://github.com/'+REPO+'/releases/latest/download/Solitaire.apk';
+const REPO='Orangitaz/OrangitazSolitaire',APK_FALLBACK='https://github.com/'+REPO+'/releases/tag/latest';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function appVer(){try{const b=window.SolBridge;return b&&b.versionCode?{code:+b.versionCode(),name:String(b.versionName())}:null}catch(e){return null}}
 let UPD=null;

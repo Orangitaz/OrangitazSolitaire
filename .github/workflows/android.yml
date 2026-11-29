@@ -46,22 +46,27 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon -PappVersionCode=${{ github.run_number }} -PappVersion=1.0.${{ github.run_number }}
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk Solitaire.apk
+      - name: Name the APK with its version
+        run: cp app/build/outputs/apk/release/app-release.apk "Solitaire-1.0.${{ github.run_number }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: Solitaire-apk
-          path: Solitaire.apk
+          path: Solitaire-*.apk
 
-      - name: Publish to the "latest" release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Latest APK
-          body: |
-            Solitaire collection for Android. Download Solitaire.apk and install it.
-            versionCode: ${{ github.run_number }}
-            versionName: 1.0.${{ github.run_number }}
-          files: Solitaire.apk
-          make_latest: true
+      - name: Publish to the "latest" release (only the newest APK is kept)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: 1.0.${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          printf 'Solitaire collection for Android. Download Solitaire-%s.apk and install it.\nversionCode: %s\nversionName: %s\n' "$VER" "${{ github.run_number }}" "$VER" > RELEASE_NOTES.md
+          if gh release view latest >/dev/null 2>&1; then
+            for a in $(gh release view latest --json assets -q '.assets[].name'); do
+              gh release delete-asset latest "$a" -y
+            done
+            gh release edit latest --title "Solitaire $VER" --notes-file RELEASE_NOTES.md --latest
+            gh release upload latest "Solitaire-$VER.apk" --clobber
+          else
+            gh release create latest "Solitaire-$VER.apk" --title "Solitaire $VER" --notes-file RELEASE_NOTES.md --target "$GITHUB_SHA" --latest
+          fi
