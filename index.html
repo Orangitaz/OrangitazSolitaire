@@ -3,39 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a4f27">
 <title>Solitaire Collection</title>
 <style>
-*{-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0a4f27;overscroll-behavior:none}
-#app{display:flex;flex-direction:column;height:100vh;height:100dvh;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+:root{--f1:#0f7a3c;--f2:#0a4f27;--b1:#1b4f9c;--b2:#2f6bc2}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--f2);overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,0,0,.3);font-size:15px}
 #title{font-weight:700}
 #hud{opacity:.85;font-variant-numeric:tabular-nums}
-#board{position:relative;flex:1;overflow:auto;touch-action:manipulation;background:radial-gradient(ellipse at 50% 30%,#0f7a3c 0%,#0a4f27 80%)}
+#board{position:relative;flex:1;overflow:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 30%,var(--f1) 0%,var(--f2) 80%)}
 footer{display:flex;gap:6px;padding:6px;background:rgba(0,0,0,.3)}
-footer button,.sheet button.act{flex:1;padding:12px 4px;font-size:15px;font-weight:600;border:0;border-radius:10px;background:#f4f4f4;color:#173;cursor:pointer;touch-action:manipulation}
-footer button:active{background:#ddd}
-.card,.slot{position:absolute;box-sizing:border-box;border-radius:calc(var(--cw)*.09)}
+footer button,.act{flex:1;padding:12px 4px;font-size:15px;font-weight:600;border:0;border-radius:10px;background:#f4f4f4;color:#173;cursor:pointer;touch-action:manipulation}
+footer button:active,.act:active{background:#ddd}
+footer button:disabled{opacity:.45}
+.card,.slot{position:absolute;border-radius:calc(var(--cw)*.09)}
 .slot{border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);font-size:calc(var(--cw)*.38);font-weight:700}
-.card{background:#fbfbfb;box-shadow:0 1px 3px rgba(0,0,0,.55);font-weight:700;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:hidden}
+.card{background:#fbfbfb;box-shadow:0 1px 3px rgba(0,0,0,.55);font-weight:700;cursor:pointer;overflow:hidden;touch-action:none}
 .card .tl{position:absolute;left:5%;top:2%;font-size:calc(var(--cw)*.3);line-height:1.05;white-space:nowrap}
+.lg .card .tl{font-size:calc(var(--cw)*.4)}
 .card .ct{position:absolute;left:0;right:0;bottom:6%;display:none;justify-content:center;font-size:calc(var(--cw)*.55)}
 .big .card .ct{display:flex}
-.red{color:#c62828}.black{color:#111}
-.down{background:repeating-linear-gradient(45deg,#1b4f9c 0 5px,#2f6bc2 5px 10px);border:2px solid #fff}
+.c0,.c3{color:#111}.c1,.c2{color:#c62828}
+.fc .c2{color:#1565c0}.fc .c3{color:#2e7d32}
+.down{background:repeating-linear-gradient(45deg,var(--b1) 0 5px,var(--b2) 5px 10px);border:2px solid #fff}
 .sel{outline:3px solid #ffd54f;outline-offset:-2px;filter:brightness(1.06)}
 .blocked{filter:brightness(.6)}
 .blocked .ct{display:none}
+.hint{outline:3px solid #ffeb3b;outline-offset:-2px;box-shadow:0 0 14px 4px rgba(255,235,59,.95);animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 4px 1px rgba(255,235,59,.5)}}
 .count{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.6);color:#fff;font-size:calc(var(--cw)*.26);padding:0 .35em;border-radius:6px}
+#ghosts{position:fixed;left:0;top:0;width:0;height:0;z-index:60;pointer-events:none}
+#ghosts .ghost{position:fixed;box-shadow:0 8px 18px rgba(0,0,0,.55);opacity:.97}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:12px}
-.hidden{display:none}
-.sheet{background:#fff;color:#123;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-sizing:border-box}
+.hidden{display:none!important}
+.sheet{background:#fff;color:#123;border-radius:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .sheet h2{margin:0 0 10px}
-#list button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border:1px solid #cde;border-radius:10px;background:#f6fbf7;cursor:pointer;font-size:15px}
-#list button b{display:block;color:#0a4f27}
-#list button span{display:block;font-size:13px;color:#456}
-#list button em{display:block;font-size:12px;color:#789;font-style:normal;margin-top:2px}
-#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;z-index:20;pointer-events:none}
+.sheet small{display:block;font-size:12px;color:#678;font-weight:400}
+.btnrow{display:flex;gap:8px;margin:8px 0}
+.btnrow .act{background:#e8f3ec;border:1px solid #cde}
+#daily{display:block;width:100%;text-align:left;margin:0 0 10px;padding:12px;border:0;border-radius:12px;background:#0a4f27;color:#fff;font-size:15px;cursor:pointer}
+#daily b{display:block;font-size:16px}#daily span{display:block;font-size:13px;opacity:.85;margin-top:2px}
+#list .g{display:flex;gap:6px;margin:0 0 8px}
+#list .g button.main{flex:1;text-align:left;padding:10px 12px;border:1px solid #cde;border-radius:10px;background:#f6fbf7;cursor:pointer;font-size:15px;color:#123}
+#list .g button.main b{display:block;color:#0a4f27}
+#list .g button.main span{display:block;font-size:13px;color:#456}
+#list .g button.main em{display:block;font-size:12px;color:#789;font-style:normal;margin-top:2px}
+#list .g button.main em i{color:#b26a00;font-style:normal;font-weight:700}
+#list .g button.nw{width:54px;border:1px solid #cde;border-radius:10px;background:#fff;color:#0a4f27;font-weight:700;cursor:pointer}
+#ver{font-size:13px;color:#456;margin:10px 0}
+#ver a{color:#0a4f27;font-weight:700;text-decoration:underline;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e3ece6}
+.row.col{display:block}
+.pill{min-width:64px;padding:8px 12px;border-radius:20px;border:1px solid #bcd;background:#fff;font-weight:700;color:#456;cursor:pointer}
+.pill.on{background:#0a4f27;border-color:#0a4f27;color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:18px;border:2px solid #cde;background:#fff;font-size:14px;cursor:pointer;color:#123;text-transform:capitalize}
+.chip i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+.chip.on{border-color:#0a4f27;background:#e8f3ec}
+#toast{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
+#msg{position:fixed;left:10px;right:10px;bottom:72px;z-index:15;background:#fff8e1;color:#4a3500;border:2px solid #ffc107;border-radius:14px;padding:10px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#msg div{display:flex;gap:8px;margin-top:8px}
+#msg button{flex:1;padding:9px;border-radius:9px;border:0;background:#ffc107;color:#3a2a00;font-weight:700;font-size:14px;cursor:pointer}
 #win{text-align:center}
 .cf{position:fixed;top:-30px;font-size:26px;animation:fall 3.2s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
@@ -46,15 +76,30 @@ footer button:active{background:#ddd}
   <header><span id="title"></span><span id="hud"></span></header>
   <main id="board"></main>
   <footer>
-    <button id="bUndo">Undo</button>
-    <button id="bNew">New deal</button>
-    <button id="bRestart">Restart</button>
-    <button id="bAuto">Auto</button>
-    <button id="bGames">Games</button>
+    <button id="bUndo">↶ Undo</button>
+    <button id="bHint">💡 Hint</button>
+    <button id="bAuto">⚡ Auto</button>
+    <button id="bMenu">☰ Menu</button>
   </footer>
 </div>
-<div id="menu" class="overlay hidden"><div class="sheet"><h2>Choose a game</h2><div id="list"></div><button class="act" id="bClose" style="width:100%">Close</button></div></div>
-<div id="win" class="overlay hidden"><div class="sheet"><h2>You win! 🎉</h2><p id="winText"></p><div style="display:flex;gap:8px"><button class="act" id="wNew">New deal</button><button class="act" id="wGames">Games</button></div></div></div>
+<div id="msg" class="hidden"><span id="msgText"></span><div><button id="msgUndo">Undo</button><button id="msgNew">New deal</button></div></div>
+
+<div id="menu" class="overlay hidden"><div class="sheet">
+  <h2>Solitaire</h2>
+  <button id="daily"></button>
+  <div class="btnrow"><button class="act" id="mNew">New deal</button><button class="act" id="mRestart">Restart deal</button><button class="act" id="mSettings">⚙ Settings</button></div>
+  <div id="list"></div>
+  <div id="ver"></div>
+  <button class="act" id="bClose" style="width:100%">Close</button>
+</div></div>
+
+<div id="settings" class="overlay hidden"><div class="sheet">
+  <h2>Settings</h2>
+  <div id="setList"></div>
+  <button class="act" id="sClose" style="width:100%;margin-top:12px">Done</button>
+</div></div>
+
+<div id="win" class="overlay hidden"><div class="sheet"><h2>You win! 🎉</h2><p id="winText"></p><div class="btnrow"><button class="act" id="wNew">New deal</button><button class="act" id="wGames">Menu</button></div></div></div>
 <div id="toast" class="hidden"></div>
 
 <script>
@@ -65,8 +110,10 @@ const $=id=>document.getElementById(id);
 const last=a=>a[a.length-1];
 const mkRng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function mkDeck(decks=1){const d=[];for(let k=0;k<decks;k++)for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r,up:false});return d}
-function spDeck(n){const d=[],sl=n===1?[0]:n===2?[0,1]:[0,1,2,3],per=8/sl.length;for(const s of sl)for(let k=0;k<per;k++)for(let r=1;r<=13;r++)d.push({s,r,up:false});return d}
+const mkDeck=(decks=1)=>{const d=[];for(let k=0;k<decks;k++)for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r,up:false});return d};
+const spDeck=n=>{const d=[],sl=n===1?[0]:n===2?[0,1]:[0,1,2,3],per=8/sl.length;for(const s of sl)for(let k=0;k<per;k++)for(let r=1;r<=13;r++)d.push({s,r,up:false});return d};
+const LS=(k,v)=>{try{if(v===undefined){const s=localStorage.getItem(k);return s===null?null:JSON.parse(s)}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const nm=c=>RK[c.r]+SUIT[c.s];
 
 /* ---------- rule helpers ---------- */
 const prv=r=>r===1?13:r-1, nxt=r=>r===13?1:r+1;
@@ -81,17 +128,33 @@ function mk(G,kind,x,y,fan='none',o={}){const p={id:G.piles.length,kind,x,y,fan,
 function link(G){for(const p of G.piles)if(p.kind==='pyr')p.cov=G.piles.filter(q=>q.kind==='pyr'&&q.row===p.row+1&&Math.abs(q.x-p.x)===.5).map(q=>q.id)}
 const covered=(G,p)=>p.cov.some(id=>G.piles[id].cards.length>0);
 function reveal(G){for(const p of G.piles)if(p.kind==='pyr'&&p.cards.length&&!p.cards[0].up&&!covered(G,p))p.cards[0].up=true}
+
+/* ---------- state snapshots (compact, used for undo and for saving) ---------- */
+const enc=c=>(c.r<<3)|(c.s<<1)|(c.up?1:0);
+const dec=n=>({r:n>>3,s:(n>>1)&3,up:!!(n&1)});
+const snapJSON=G=>JSON.stringify({c:G.piles.map(p=>p.cards.map(enc)),x:G.extra,m:G.moves});
+function restoreSnap(G,str){const s=JSON.parse(str);G.piles.forEach((p,i)=>p.cards=s.c[i].map(dec));G.extra=s.x;G.moves=s.m}
 function snap(G){
+  if(G.sim)return;
   if(!G.started){G.started=true;G.t0=Date.now()}
-  G.undo.push(JSON.stringify({c:G.piles.map(p=>p.cards),x:G.extra,m:G.moves}));
-  if(G.undo.length>400)G.undo.shift();
+  G.undo.push(snapJSON(G));
+  if(G.undo.length>200)G.undo.shift();
 }
+function sig(g){let s='';for(const p of g.piles){for(const c of p.cards)s+=enc(c)+',';s+='|'}return s+JSON.stringify(g.extra)}
+function cloneG(g){
+  const c=Object.assign({},g);
+  c.piles=g.piles.map(p=>Object.assign({},p,{cards:p.cards.map(x=>({r:x.r,s:x.s,up:x.up}))}));
+  c.extra=Object.assign({},g.extra);c.undo=[];c.sel=null;c.sim=true;c.seen=null;c.hint=null;c.noProg=0;
+  return c;
+}
+function say(G,msg){if(!G.sim)toast(msg)}
+
 function drawTo(G,n,recycle){
   const st=G.piles.find(p=>p.kind==='stock'),wa=G.piles.find(p=>p.kind==='waste');
-  if(st.cards.length){snap(G);for(let i=0;i<n&&st.cards.length;i++){const c=st.cards.pop();c.up=true;wa.cards.push(c)}G.moves++;return true}
+  if(st.cards.length){snap(G);for(let i=0;i<n&&st.cards.length;i++){const c=st.cards.pop();c.up=true;wa.cards.push(c)}G.moves++;G.fx='deal';return true}
   if(recycle&&wa.cards.length&&(G.extra.redeals===undefined||G.extra.redeals>0)){
     snap(G);if(G.extra.redeals!==undefined)G.extra.redeals--;
-    while(wa.cards.length){const c=wa.cards.pop();c.up=false;st.cards.push(c)}G.moves++;return true}
+    while(wa.cards.length){const c=wa.cards.pop();c.up=false;st.cards.push(c)}G.moves++;G.fx='deal';return true}
   return false;
 }
 function kDrop(G,cs,d){
@@ -110,46 +173,24 @@ function kPick(G,p,i){
 const GAMES={};
 const def=(k,o)=>{GAMES[k]=o};
 
-function klondike(draw){return{
-  name:`Klondike (Draw ${draw})`,
-  desc:draw===1?'The classic. Turn one card at a time.':'The classic, harder: turn three cards at a time.',
-  cols:7,recycle:true,
+function klondike(draw,passes){return{
+  name:`Klondike (Draw ${draw}${passes?`, ${passes} passes`:''})`,
+  desc:passes?`Turn ${draw} cards at a time and go through the stock only ${passes} times.`:draw===1?'The classic. Turn one card at a time.':'The classic, harder: turn three cards at a time.',
+  cols:7,vu:4.6,recycle:true,drawN:draw,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     const st=mk(G,'stock',0,0);mk(G,'waste',1,0,draw===3?'right3':'none');
     for(let i=0;i<4;i++)mk(G,'found',3+i,0,'none',{label:'A'});
     const tb=[];for(let i=0;i<7;i++)tb.push(mk(G,'tab',i,1.25,'down',{label:'K'}));
     for(let j=0;j<7;j++)for(let i=j;i<7;i++){const c=d.pop();c.up=i===j;tb[i].cards.push(c)}
-    st.cards=d;
+    st.cards=d;if(passes)G.extra.redeals=passes-1;
   },
   stock(G){drawTo(G,draw,true)},
   pick:kPick,drop:kDrop,win:G=>foundTotal(G)===52};}
 def('klondike1',klondike(1));
 def('klondike3',klondike(3));
+def('klondike3p',klondike(3,3));
 
-function spider(n){return{
-  name:`Spider (${n} suit${n>1?'s':''})`,
-  desc:n===1?'Build K to A in one suit. The easy Spider.':n===2?'Two suits. A solid challenge.':'Four suits. Expert level.',
-  cols:10,noAuto:true,
-  setup(G,r){
-    const d=shuffle(spDeck(n),r);const st=mk(G,'stock',0,0);
-    for(let i=0;i<8;i++)mk(G,'found',2+i,0,'none');
-    const tb=[];for(let i=0;i<10;i++)tb.push(mk(G,'tab',i,1.25,'down'));
-    tb.forEach((t,i)=>{const k=i<4?6:5;for(let j=0;j<k;j++){const c=d.pop();c.up=j===k-1;t.cards.push(c)}});
-    st.cards=d;
-  },
-  stock(G){
-    const st=G.piles.find(p=>p.kind==='stock');
-    if(!st.cards.length){toast('No more cards to deal');return}
-    const tabs=G.piles.filter(p=>p.kind==='tab');
-    if(tabs.some(t=>!t.cards.length)){toast('Fill every empty column first');return}
-    snap(G);for(const t of tabs){const c=st.cards.pop();c.up=true;t.cards.push(c)}
-    G.moves++;spiderDone(G);
-  },
-  pick:(G,p,i)=>p.kind==='tab'&&p.cards[i].up&&suitDesc(p.cards.slice(i)),
-  drop:(G,cs,d)=>{if(d.kind!=='tab')return false;const t=last(d.cards);return !t||t.r===cs[0].r+1},
-  after:G=>spiderDone(G),
-  win:G=>G.piles.filter(p=>p.kind==='found'&&p.cards.length).length===8};}
 function spiderDone(G){
   let again=true;
   while(again){again=false;
@@ -159,15 +200,83 @@ function spiderDone(G){
       if(run[0].r===13&&run.every(c=>c.up)&&suitDesc(run)){
         const f=G.piles.find(q=>q.kind==='found'&&!q.cards.length);
         p.cards.length-=13;f.cards.push(...run);
-        const t=last(p.cards);if(t)t.up=true;again=true;
+        const t=last(p.cards);if(t)t.up=true;again=true;G.fx='found';
       }
     }
   }
 }
+function dealRow(G,count){
+  const st=G.piles.find(p=>p.kind==='stock'),tabs=G.piles.filter(p=>p.kind==='tab');
+  snap(G);
+  for(let i=0;i<count&&i<tabs.length&&st.cards.length;i++){const c=st.cards.pop();c.up=true;tabs[i].cards.push(c)}
+  G.moves++;G.fx='deal';spiderDone(G);
+}
+function spider(n){return{
+  name:`Spider (${n} suit${n>1?'s':''})`,
+  desc:n===1?'Build K to A in one suit. The easy Spider.':n===2?'Two suits. A solid challenge.':'Four suits. Expert level.',
+  cols:10,vu:4.8,noAuto:true,stockText:'Deal a new row',
+  setup(G,r){
+    const d=shuffle(spDeck(n),r);const st=mk(G,'stock',0,0);
+    for(let i=0;i<8;i++)mk(G,'found',2+i,0,'none');
+    const tb=[];for(let i=0;i<10;i++)tb.push(mk(G,'tab',i,1.25,'down'));
+    tb.forEach((t,i)=>{const k=i<4?6:5;for(let j=0;j<k;j++){const c=d.pop();c.up=j===k-1;t.cards.push(c)}});
+    st.cards=d;
+  },
+  stock(G){
+    const st=G.piles.find(p=>p.kind==='stock');
+    if(!st.cards.length){say(G,'No more cards to deal');return}
+    if(G.piles.some(t=>t.kind==='tab'&&!t.cards.length)){say(G,'Fill every empty column first');return}
+    dealRow(G,10);
+  },
+  pick:(G,p,i)=>p.kind==='tab'&&p.cards[i].up&&suitDesc(p.cards.slice(i)),
+  drop:(G,cs,d)=>{if(d.kind!=='tab')return false;const t=last(d.cards);return !t||t.r===cs[0].r+1},
+  after:G=>spiderDone(G),
+  win:G=>G.piles.filter(p=>p.kind==='found'&&p.cards.length).length===8};}
 def('spider1',spider(1));def('spider2',spider(2));def('spider4',spider(4));
 
+def('spiderette',{
+  name:'Spiderette',desc:'One deck, Klondike layout. Build down on any suit, move same-suit runs, clear four K to A runs.',
+  cols:7,vu:4.6,noAuto:true,stockText:'Deal a new row',
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);const st=mk(G,'stock',0,0);
+    for(let i=0;i<4;i++)mk(G,'found',3+i,0,'none');
+    const tb=[];for(let i=0;i<7;i++)tb.push(mk(G,'tab',i,1.25,'down'));
+    for(let j=0;j<7;j++)for(let i=j;i<7;i++){const c=d.pop();c.up=i===j;tb[i].cards.push(c)}
+    st.cards=d;
+  },
+  stock(G){
+    const st=G.piles.find(p=>p.kind==='stock');
+    if(!st.cards.length){say(G,'No more cards to deal');return}
+    if(G.piles.some(t=>t.kind==='tab'&&!t.cards.length)){say(G,'Fill every empty column first');return}
+    dealRow(G,7);
+  },
+  pick:(G,p,i)=>p.kind==='tab'&&p.cards[i].up&&suitDesc(p.cards.slice(i)),
+  drop:(G,cs,d)=>{if(d.kind!=='tab')return false;const t=last(d.cards);return !t||t.r===cs[0].r+1},
+  after:G=>spiderDone(G),
+  win:G=>foundTotal(G)===52});
+
+def('scorpion',{
+  name:'Scorpion',desc:'Build down in suit. Move any face-up card with everything on top of it. Only kings fill empty columns.',
+  cols:7,vu:5,noAuto:true,stockText:'Deal the spare cards',
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);const st=mk(G,'stock',0,0);
+    for(let i=0;i<4;i++)mk(G,'found',3+i,0,'none');
+    const tb=[];for(let i=0;i<7;i++)tb.push(mk(G,'tab',i,1.25,'down',{label:'K'}));
+    tb.forEach((t,i)=>{for(let j=0;j<7;j++){const c=d.pop();c.up=!(i<4&&j<3);t.cards.push(c)}});
+    st.cards=d;
+  },
+  stock(G){
+    const st=G.piles.find(p=>p.kind==='stock');
+    if(!st.cards.length){say(G,'No more cards to deal');return}
+    dealRow(G,3);
+  },
+  pick:(G,p,i)=>p.kind==='tab'&&p.cards[i].up,
+  drop(G,cs,d){if(d.kind!=='tab')return false;const t=last(d.cards);return t?(t.up&&t.s===cs[0].s&&t.r===cs[0].r+1):cs[0].r===13},
+  after:G=>spiderDone(G),
+  win:G=>foundTotal(G)===52});
+
 def('freecell',{
-  name:'FreeCell',desc:'Every deal is open. Use the four free cells wisely.',cols:8,
+  name:'FreeCell',desc:'Every deal is open. Use the four free cells wisely.',cols:8,vu:4.8,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     for(let i=0;i<4;i++)mk(G,'cell',i,0);
@@ -190,8 +299,38 @@ def('freecell',{
   },
   win:G=>foundTotal(G)===52});
 
+def('bakers',{
+  name:"Baker's Dozen",desc:'13 columns of four, all face up. Build down on any suit, one card at a time. Kings start at the bottom.',
+  cols:7,vu:6.8,
+  setup(G,r){
+    const d=shuffle(mkDeck(),r);
+    for(let i=0;i<4;i++)mk(G,'found',0,0,'none',{label:'A'});
+    const tb=[];for(let i=0;i<13;i++)tb.push(mk(G,'tab',0,0,'down'));
+    d.forEach((c,i)=>{c.up=true;tb[i%13].cards.push(c)});
+    tb.forEach(t=>{t.cards=[...t.cards.filter(c=>c.r===13),...t.cards.filter(c=>c.r!==13)]});
+  },
+  place(G,wide){
+    const f=G.piles.filter(p=>p.kind==='found'),t=G.piles.filter(p=>p.kind==='tab');
+    if(wide){
+      f.forEach((p,i)=>{p.x=4.5+i;p.y=0;p.fanSpan=0});
+      t.forEach((p,i)=>{p.x=i;p.y=1.25;p.fanSpan=0});
+      return{cols:13,vu:4.6};
+    }
+    f.forEach((p,i)=>{p.x=1.5+i;p.y=0;p.fanSpan=0});
+    t.forEach((p,i)=>{if(i<7){p.x=i;p.y=1.25;p.fanSpan=2.6}else{p.x=i-7+.5;p.y=3.85;p.fanSpan=0}});
+    return{cols:7,vu:6.8};
+  },
+  pick:(G,p,i)=>(p.kind==='tab'||p.kind==='found')&&i===p.cards.length-1,
+  drop(G,cs,d){
+    if(cs.length!==1)return false;
+    if(d.kind==='found')return foundUp(d,cs);
+    if(d.kind==='tab'){const t=last(d.cards);return !!t&&cs[0].r===t.r-1}
+    return false;
+  },
+  win:G=>foundTotal(G)===52});
+
 def('yukon',{
-  name:'Yukon',desc:'Like Klondike, but you can move any face-up card along with everything on top of it.',cols:7,
+  name:'Yukon',desc:'Like Klondike, but you can move any face-up card along with everything on top of it.',cols:7,vu:5,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     for(let i=0;i<4;i++)mk(G,'found',3+i,0,'none',{label:'A'});
@@ -210,7 +349,7 @@ function fillTabs(G){
   const tp=last(rs.cards);if(tp)tp.up=true;
 }
 def('canfield',{
-  name:'Canfield',desc:'Build up from a random base card. 13-card reserve, draw three, wrap-around sequences.',cols:7,recycle:true,
+  name:'Canfield',desc:'Build up from a random base card. 13-card reserve, draw three, wrap-around sequences.',cols:7,vu:4.6,recycle:true,drawN:3,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     const st=mk(G,'stock',0,0);mk(G,'waste',1,0,'right3');
@@ -243,7 +382,7 @@ def('canfield',{
   win:G=>foundTotal(G)===52});
 
 def('fortythieves',{
-  name:'Forty Thieves',desc:'Two decks. Build down by suit, one card at a time. One pass through the stock.',cols:10,
+  name:'Forty Thieves',desc:'Two decks. Build down by suit, one card at a time. One pass through the stock.',cols:10,vu:4.6,drawN:1,
   setup(G,r){
     const d=shuffle(mkDeck(2),r);
     const st=mk(G,'stock',0,0);mk(G,'waste',1,0,'none');
@@ -261,8 +400,11 @@ def('fortythieves',{
   },
   win:G=>foundTotal(G)===104});
 
+/* --- the "tap" games: they provide their own click() and moves() --- */
+const mvDraw=(G,txt)=>{const st=G.piles.find(p=>p.kind==='stock');return{taps:[[st.id,0]],draw:true,score:1,text:txt}};
+
 def('pyramid',{
-  name:'Pyramid',desc:'Remove pairs that add up to 13. Kings go on their own. Two redeals.',cols:7,noAuto:true,recycle:true,
+  name:'Pyramid',desc:'Remove pairs that add up to 13. Kings go on their own. Two redeals.',cols:7,vu:5.6,noAuto:true,recycle:true,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     for(let rr=0;rr<7;rr++)for(let c=0;c<=rr;c++){const p=mk(G,'pyr',3-rr/2+c,rr*.5,'none',{row:rr,noslot:true});const cd=d.pop();cd.up=true;p.cards.push(cd)}
@@ -270,23 +412,35 @@ def('pyramid',{
     const st=mk(G,'stock',0,4);mk(G,'waste',1.15,4);
     st.cards=d;G.extra.redeals=2;
   },
-  click(G,pid,i){
+  click(G,pid){
     const p=G.piles[pid];
     if(p.kind==='stock'){G.sel=null;drawTo(G,1,true);return}
     const t=last(p.cards);if(!t)return;
     if(p.kind==='pyr'&&covered(G,p))return;
-    if(t.r===13){snap(G);p.cards.pop();G.sel=null;G.moves++;return}
+    if(t.r===13){snap(G);p.cards.pop();G.sel=null;G.moves++;G.fx='found';return}
     if(G.sel){
       if(G.sel.pid===pid){G.sel=null;return}
       const q=G.piles[G.sel.pid],qt=last(q.cards);
-      if(qt&&qt.r+t.r===13){snap(G);q.cards.pop();p.cards.pop();G.sel=null;G.moves++;return}
+      if(qt&&qt.r+t.r===13){snap(G);q.cards.pop();p.cards.pop();G.sel=null;G.moves++;G.fx='found';return}
     }
     G.sel={pid,idx:p.cards.length-1};
+  },
+  moves(G){
+    const out=[],st=G.piles.find(p=>p.kind==='stock'),wa=G.piles.find(p=>p.kind==='waste'),free=[];
+    for(const p of G.piles)if(p.kind==='pyr'&&p.cards.length&&!covered(G,p))free.push(p);
+    if(wa.cards.length)free.push(wa);
+    for(const p of free)if(last(p.cards).r===13)out.push({taps:[[p.id,0]],score:60,text:'Remove the K'});
+    for(let a=0;a<free.length;a++)for(let b=a+1;b<free.length;b++){
+      const A=last(free[a].cards),B=last(free[b].cards);
+      if(A.r+B.r===13)out.push({taps:[[free[a].id,0],[free[b].id,0]],score:50+(free[a].kind==='pyr'&&free[b].kind==='pyr'?10:0),text:`Match ${nm(A)} and ${nm(B)}`});
+    }
+    if(st.cards.length||(wa.cards.length&&G.extra.redeals>0))out.push(mvDraw(G,st.cards.length?'Draw from the stock':'Turn the waste over'));
+    return out;
   },
   win:G=>G.piles.every(p=>p.kind!=='pyr'||!p.cards.length)});
 
 def('tripeaks',{
-  name:'TriPeaks',desc:'Clear three peaks. Tap cards one rank above or below the waste card. Aces and kings wrap.',cols:10,noAuto:true,
+  name:'TriPeaks',desc:'Clear three peaks. Tap cards one rank above or below the waste card. Aces and kings wrap.',cols:10,vu:4.3,noAuto:true,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     const rows=[[1.5,4.5,7.5],[1,2,4,5,7,8],[.5,1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5],[0,1,2,3,4,5,6,7,8,9]];
@@ -300,12 +454,18 @@ def('tripeaks',{
     if(p.kind==='stock'){drawTo(G,1,false);return}
     if(p.kind!=='pyr'||!p.cards.length||covered(G,p))return;
     const wa=G.piles.find(q=>q.kind==='waste'),w=last(wa.cards),c=p.cards[0];
-    if(w&&c.up&&adj(c.r,w.r,true)){snap(G);wa.cards.push(p.cards.pop());G.moves++;reveal(G)}
+    if(w&&c.up&&adj(c.r,w.r,true)){snap(G);wa.cards.push(p.cards.pop());G.moves++;G.fx='found';reveal(G)}
+  },
+  moves(G){
+    const out=[],st=G.piles.find(p=>p.kind==='stock'),wa=G.piles.find(p=>p.kind==='waste'),w=last(wa.cards);
+    if(w)for(const p of G.piles)if(p.kind==='pyr'&&p.cards.length&&!covered(G,p)&&p.cards[0].up&&adj(p.cards[0].r,w.r,true))out.push({taps:[[p.id,0]],score:40+p.row,text:`Play ${nm(p.cards[0])} on ${nm(w)}`});
+    if(st.cards.length)out.push(mvDraw(G,'Draw from the stock'));
+    return out;
   },
   win:G=>G.piles.every(p=>p.kind!=='pyr'||!p.cards.length)});
 
 def('golf',{
-  name:'Golf',desc:'Clear all seven columns. Tap an exposed card one rank above or below the waste card.',cols:7,noAuto:true,
+  name:'Golf',desc:'Clear all seven columns. Tap an exposed card one rank above or below the waste card.',cols:7,vu:3.6,noAuto:true,
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     for(let i=0;i<7;i++){const t=mk(G,'tab',i,0,'down');for(let j=0;j<5;j++){const c=d.pop();c.up=true;t.cards.push(c)}}
@@ -317,12 +477,19 @@ def('golf',{
     if(p.kind==='stock'){drawTo(G,1,false);return}
     if(p.kind!=='tab'||i!==p.cards.length-1)return;
     const wa=G.piles.find(q=>q.kind==='waste'),w=last(wa.cards),c=last(p.cards);
-    if(w&&adj(c.r,w.r,false)){snap(G);wa.cards.push(p.cards.pop());G.moves++}
+    if(w&&adj(c.r,w.r,false)){snap(G);wa.cards.push(p.cards.pop());G.moves++;G.fx='found'}
+  },
+  moves(G){
+    const out=[],st=G.piles.find(p=>p.kind==='stock'),wa=G.piles.find(p=>p.kind==='waste'),w=last(wa.cards);
+    if(w)for(const p of G.piles)if(p.kind==='tab'&&p.cards.length&&adj(last(p.cards).r,w.r,false))out.push({taps:[[p.id,p.cards.length-1]],score:40+p.cards.length,text:`Play ${nm(last(p.cards))} on ${nm(w)}`});
+    if(st.cards.length)out.push(mvDraw(G,'Draw from the stock'));
+    return out;
   },
   win:G=>G.piles.every(p=>p.kind!=='tab'||!p.cards.length)});
 
+const acesDiscardable=(G,p)=>{const c=last(p.cards);return !!c&&G.piles.some(q=>q.kind==='tab'&&q!==p&&q.cards.length&&last(q.cards).s===c.s&&val(last(q.cards))>val(c))};
 def('acesup',{
-  name:'Aces Up',desc:'Discard any top card when a higher card of the same suit is showing. Aces are high. Keep only the aces.',cols:7,noAuto:true,
+  name:'Aces Up',desc:'Discard any top card when a higher card of the same suit is showing. Aces are high. Keep only the aces.',cols:7,vu:3.6,noAuto:true,stockText:'Deal four cards',
   setup(G,r){
     const d=shuffle(mkDeck(),r);
     const st=mk(G,'stock',0,0);
@@ -337,35 +504,35 @@ def('acesup',{
       if(!p.cards.length)return;
       snap(G);G.sel=null;
       for(const t of G.piles.filter(q=>q.kind==='tab'))if(p.cards.length){const c=p.cards.pop();c.up=true;t.cards.push(c)}
-      G.moves++;return;
+      G.moves++;G.fx='deal';return;
     }
     if(p.kind!=='tab')return;
     if(!p.cards.length){
-      if(G.sel){snap(G);const sp=G.piles[G.sel.pid];p.cards.push(sp.cards.pop());G.sel=null;G.moves++}
+      if(G.sel){snap(G);const sp=G.piles[G.sel.pid];p.cards.push(sp.cards.pop());G.sel=null;G.moves++;G.fx='move'}
       return;
     }
     if(i!==p.cards.length-1)return;
     if(G.sel&&G.sel.pid===pid){G.sel=null;return}
-    const c=last(p.cards),dis=G.piles.find(q=>q.kind==='found');
-    if(G.piles.some(q=>q.kind==='tab'&&q!==p&&q.cards.length&&last(q.cards).s===c.s&&val(last(q.cards))>val(c))){
-      snap(G);dis.cards.push(p.cards.pop());G.moves++;G.sel=null;return;
-    }
+    const dis=G.piles.find(q=>q.kind==='found');
+    if(acesDiscardable(G,p)){snap(G);dis.cards.push(p.cards.pop());G.moves++;G.sel=null;G.fx='found';return}
     G.sel=p.cards.length>1?{pid,idx:i}:null;
+  },
+  moves(G){
+    const out=[],st=G.piles.find(p=>p.kind==='stock'),tabs=G.piles.filter(p=>p.kind==='tab'),empty=tabs.find(p=>!p.cards.length);
+    for(const p of tabs){
+      if(!p.cards.length)continue;
+      if(acesDiscardable(G,p))out.push({taps:[[p.id,p.cards.length-1]],score:60,text:`Discard ${nm(last(p.cards))}`});
+      else if(empty&&p.cards.length>1)out.push({taps:[[p.id,p.cards.length-1],[empty.id,-1]],score:20,text:`Move ${nm(last(p.cards))} to the empty column`});
+    }
+    if(st.cards.length)out.push(mvDraw(G,'Deal four cards'));
+    return out;
   },
   win:G=>G.piles.find(p=>p.kind==='found').cards.length===48});
 
-const VU={klondike1:4.6,klondike3:4.6,spider1:4.8,spider2:4.8,spider4:4.8,freecell:4.8,yukon:5,canfield:4.6,fortythieves:4.6,pyramid:5.6,tripeaks:4.3,golf:3.6,acesup:3.6};
-for(const k in VU)GAMES[k].vu=VU[k];
-const ORDER=['klondike1','klondike3','spider1','spider2','spider4','freecell','yukon','canfield','fortythieves','pyramid','tripeaks','golf','acesup'];
+const ORDER=['klondike1','klondike3','klondike3p','spider1','spider2','spider4','spiderette','scorpion','freecell','bakers','yukon','canfield','fortythieves','pyramid','tripeaks','golf','acesup'];
+const DAILY=['klondike1','freecell','pyramid','spider1','tripeaks','klondike3','golf','yukon','canfield','scorpion','fortythieves','bakers','spider2','acesup'];
 
-/* ---------- engine ---------- */
-let G=null,stats={};
-const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-stats=LS('solcol.stats')||{};
-
-let toastT=0;
-function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hidden'),1700)}
-
+/* ---------- engine: moves, hints, auto ---------- */
 function tryMove(G,spid,idx,dpid){
   if(spid===dpid)return false;
   const sp=G.piles[spid],dp=G.piles[dpid],cs=sp.cards.slice(idx);
@@ -373,6 +540,7 @@ function tryMove(G,spid,idx,dpid){
   snap(G);
   sp.cards.length=idx;dp.cards.push(...cs);
   if(sp.kind==='tab'){const t=last(sp.cards);if(t&&!t.up)t.up=true}
+  G.fx=dp.kind==='found'?'found':'move';
   if(G.def.after)G.def.after(G,sp,dp);
   G.moves++;
   return true;
@@ -391,60 +559,190 @@ function autoStep(G){
   }
   return false;
 }
-function click(pid,idx){
-  if(G.won)return;
-  const p=G.piles[pid],D=G.def;
-  if(D.click){D.click(G,pid,idx);return}
-  if(p.kind==='stock'){G.sel=null;D.stock(G);return}
-  if(G.sel){
-    const s=G.sel;
-    if(s.pid===pid&&s.idx===idx){G.sel=null;if(idx===p.cards.length-1)autoFound(G,pid);return}
-    if(tryMove(G,s.pid,s.idx,pid)){G.sel=null;return}
+// Foundation moves, plus drawing from the stock when nothing else is left (used to finish a solved game).
+function finishStep(g){
+  if(autoStep(g)){g.noProg=0;return true}
+  const st=g.piles.find(p=>p.kind==='stock');
+  if(!st||(g.noProg||0)>60)return false;
+  if(drawTo(g,g.def.drawN||1,!!g.def.recycle)){g.noProg=(g.noProg||0)+1;return true}
+  return false;
+}
+function canFinish(g){
+  if(g.def.noAuto||g.piles.some(p=>p.kind==='tab'&&p.cards.some(c=>!c.up)))return false;
+  const s=cloneG(g);
+  for(let i=0;i<600;i++){if(s.def.win(s))return true;if(!finishStep(s))return false}
+  return s.def.win(s);
+}
+function click(g,pid,idx){
+  if(g.won)return;
+  const p=g.piles[pid],D=g.def;
+  if(D.click){D.click(g,pid,idx);return}
+  if(p.kind==='stock'){g.sel=null;D.stock(g);return}
+  if(g.sel){
+    const s=g.sel;
+    if(s.pid===pid&&s.idx===idx){g.sel=null;if(idx===p.cards.length-1)autoFound(g,pid);return}
+    if(tryMove(g,s.pid,s.idx,pid)){g.sel=null;return}
   }
-  G.sel=null;
-  if(idx>=0&&p.cards[idx]&&p.cards[idx].up&&D.pick(G,p,idx))G.sel={pid,idx};
+  g.sel=null;
+  if(idx>=0&&p.cards[idx]&&p.cards[idx].up&&D.pick(g,p,idx))g.sel={pid,idx};
 }
-function act(fn){
-  fn();render();
-  if(!G.won&&G.def.win(G)){G.won=true;win()}
-  hud();
+const applyTaps=(g,taps)=>{for(const [pid,idx] of taps)click(g,pid,idx)};
+
+// Every move the player could make right now, as the taps that perform it.
+function listMoves(g){
+  const D=g.def;
+  if(D.moves)return D.moves(g);
+  const out=[],st=g.piles.find(p=>p.kind==='stock');
+  for(const sp of g.piles){
+    if(sp.kind==='stock')continue;
+    for(let i=0;i<sp.cards.length;i++){
+      if(!sp.cards[i].up||!D.pick(g,sp,i))continue;
+      const cs=sp.cards.slice(i);
+      for(const dp of g.piles){
+        if(dp===sp||dp.kind==='stock'||dp.kind==='waste')continue;
+        if(!D.drop(g,cs,dp,sp))continue;
+        out.push({taps:[[sp.id,i],[dp.id,dp.cards.length?dp.cards.length-1:-1]],sp,dp,i,cs,
+          retreat:sp.kind==='found',pointless:i===0&&sp.kind==='tab'&&!dp.cards.length});
+      }
+    }
+  }
+  if(st){
+    const txt=D.stockText||(st.cards.length?'Draw from the stock':'Turn the waste over');
+    out.push({taps:[[st.id,st.cards.length?st.cards.length-1:-1]],draw:true,score:1,text:st.cards.length||!D.stockText?txt:D.stockText});
+  }
+  return out;
 }
-function undo(){
-  if(!G.undo.length||G.won)return;
-  const s=JSON.parse(G.undo.pop());
-  G.piles.forEach((p,i)=>p.cards=s.c[i]);G.extra=s.x;G.moves=s.m;G.sel=null;
-  render();hud();
+function scoreGeneric(g,m){
+  if(m.draw)return 1;
+  const {sp,dp,i}=m;let s=10;
+  if(dp.kind==='found')s=100;
+  else{
+    if(sp.kind==='tab'&&i>0&&!sp.cards[i-1].up)s+=60;
+    else if(sp.kind==='tab'&&i===0)s+=5;
+    if(sp.kind==='waste'||sp.kind==='reserve')s+=12;
+    if(dp.kind==='cell')s=2;
+    if(sp.kind==='cell')s+=8;
+    const t=last(dp.cards);if(t&&t.s===m.cs[0].s)s+=4;
+    if(sp.kind==='tab'&&i>0&&sp.cards[i-1].up&&g.def.pick(g,sp,i-1))s-=30;
+  }
+  if(m.after&&foundTotal(m.after)>foundTotal(g)&&dp.kind!=='found')s+=150;
+  return s;
 }
-function auto(){
-  if(G.won||G.def.noAuto){toast('Auto is not used in this game');return}
-  G.sel=null;let n=0;
-  const step=()=>{
-    let moved=false;act(()=>{moved=autoStep(G)});
-    if(moved){n++;if(!G.won)setTimeout(step,70)}else if(!n)toast('No cards can go to the foundations yet');
-  };
-  step();
+function usefulMoves(g){
+  const base=sig(g),out=[];
+  for(const m of listMoves(g)){
+    if(m.retreat||m.pointless)continue;
+    const s=cloneG(g);applyTaps(s,m.taps);
+    const sg=sig(s);
+    if(sg===base||(g.seen&&g.seen.has(sg)))continue;
+    m.sig=sg;m.after=s;
+    if(m.score===undefined)m.score=scoreGeneric(g,m);
+    out.push(m);
+  }
+  return out;
 }
-function leave(){
-  if(G&&G.moves>0&&!G.won&&!G.counted){const s=stats[G.key]=stats[G.key]||{p:0,w:0};s.p++;G.counted=true;LS('solcol.stats',stats)}
+function moveText(g,m){
+  if(m.text)return m.text;
+  const c=m.cs[0],dp=m.dp,what=nm(c)+(m.cs.length>1?` and ${m.cs.length-1} more`:'');
+  if(dp.kind==='found')return `Move ${what} to the foundation`;
+  if(dp.kind==='cell')return `Move ${what} to a free cell`;
+  const t=last(dp.cards);return t?`Move ${what} onto ${nm(t)}`:`Move ${what} to an empty column`;
 }
-function start(key,seed,count=true){
-  if(count)leave();
+
+/* ---------- game lifecycle ---------- */
+let G=null,stats=LS('solcol.stats')||{},finishToken=0,hintT=0,saveT=0;
+const STUCK='No more moves. Undo a few moves, restart, or start a new deal.';
+const pad2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>dstr(new Date());
+const parseD=s=>s.split('-').map(Number);
+const prevDate=s=>{const [y,m,d]=parseD(s);return dstr(new Date(y,m-1,d-1))};
+const dayNum=s=>{const [y,m,d]=parseD(s);return Math.floor(Date.UTC(y,m-1,d)/864e5)};
+const hashStr=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const dailyKey=s=>DAILY[dayNum(s)%DAILY.length];
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const elapsed=g=>g.started?Math.max(0,Math.floor(((g.won?g.tEnd:(g.paused||Date.now()))-g.t0)/1000)):0;
+
+function newG(key,seed,daily){
   const def=GAMES[key];
-  const s=seed===undefined?((Math.random()*2147483647)|0):seed;
-  G={key,def,seed:s,piles:[],moves:0,undo:[],sel:null,extra:{},won:false,started:false,t0:0,tEnd:0,counted:false};
-  def.setup(G,mkRng(s));
-  if(G.def.after&&key==='canfield')fillTabs(G);
-  LS('solcol.last',key);
-  $('win').classList.add('hidden');
+  const g={key,def,seed,daily:daily||null,slot:daily?'daily':key,piles:[],moves:0,undo:[],sel:null,extra:{},won:false,started:false,t0:0,tEnd:0,counted:false,seen:new Set(),hint:null,finishing:0,noProg:0,fx:null,paused:0};
+  def.setup(g,mkRng(seed));
+  g.seen.add(sig(g));
+  return g;
+}
+const slotKey=s=>'solcol.s.'+s;
+function loadSlot(slot){
+  try{const o=JSON.parse(localStorage.getItem(slotKey(slot)));return o&&o.v===1&&GAMES[o.key]?o:null}catch(e){return null}
+}
+const hasSave=slot=>{try{return localStorage.getItem(slotKey(slot))!==null}catch(e){return false}};
+const removeSave=slot=>{try{localStorage.removeItem(slotKey(slot))}catch(e){}};
+function saveNow(){
+  if(!G)return;
+  try{
+    if(G.won||!G.started||G.moves===0){removeSave(G.slot);return}
+    localStorage.setItem(slotKey(G.slot),JSON.stringify({v:1,key:G.key,seed:G.seed,daily:G.daily,piles:G.piles.map(p=>p.cards.map(enc)),extra:G.extra,moves:G.moves,elapsed:elapsed(G),undo:G.undo.slice(-80)}));
+  }catch(e){}
+}
+const schedSave=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,400)};
+function resume(o){
+  try{
+    const g=newG(o.key,o.seed,o.daily);
+    if(o.piles.length!==g.piles.length)return null;
+    g.piles.forEach((p,i)=>{p.cards=o.piles[i].map(dec);if(p.cards.some(c=>!(c.r>=1&&c.r<=13)))throw new Error('bad')});
+    g.extra=o.extra||{};g.moves=o.moves|0;g.undo=Array.isArray(o.undo)?o.undo:[];
+    g.started=true;g.t0=Date.now()-(o.elapsed|0)*1000;
+    g.seen=new Set([sig(g)]);
+    return g;
+  }catch(e){return null}
+}
+function setGame(g){
+  G=g;finishToken++;
+  LS('solcol.last',g.slot);
+  $('win').classList.add('hidden');hideMsg();
   render();hud();
 }
-function win(){
-  G.tEnd=Date.now();
-  const s=stats[G.key]=stats[G.key]||{p:0,w:0};s.p++;s.w++;
-  const t=Math.round((G.tEnd-G.t0)/1000);if(s.best===undefined||t<s.best)s.best=t;
+function openGame(key,o={}){
+  saveNow();
+  const daily=o.daily||null,slot=daily?'daily':key;
+  let g=null;
+  if(!o.fresh){const sv=loadSlot(slot);if(sv&&(!daily||sv.daily===daily))g=resume(sv)}
+  if(!g){
+    if(o.fresh&&hasSave(slot))abandon(slot,key);
+    const seed=o.seed!==undefined?o.seed:daily?hashStr(daily+':'+key):((Math.random()*2147483647)|0);
+    g=newG(key,seed,daily);
+    if(o.fresh)removeSave(slot);
+  }
+  setGame(g);
+}
+function abandon(slot,key){const s=stats[key]=stats[key]||{p:0,w:0};s.p++;LS('solcol.stats',stats);removeSave(slot)}
+function newDeal(){
+  if(G.daily){restart();toast('The daily deal is the same cards every time');return}
+  if(G.moves>0&&!G.won&&!G.counted){const s=stats[G.key]=stats[G.key]||{p:0,w:0};s.p++;LS('solcol.stats',stats)}
+  removeSave(G.slot);
+  setGame(newG(G.key,(Math.random()*2147483647)|0,null));
+}
+function restart(){removeSave(G.slot);setGame(newG(G.key,G.seed,G.daily))}
+
+function onWin(){
+  G.tEnd=Date.now();G.finishing=0;
+  const t=elapsed(G);
+  const s=stats[G.key]=stats[G.key]||{p:0,w:0};s.p++;s.w++;if(s.best===undefined||t<s.best)s.best=t;
   G.counted=true;LS('solcol.stats',stats);
-  $('winText').textContent=`${G.def.name} solved in ${G.moves} move${G.moves===1?'':'s'} and ${fmt(t)}.`;
-  $('win').classList.remove('hidden');confetti();
+  let txt=`${G.def.name} solved in ${G.moves} move${G.moves===1?'':'s'} and ${fmt(t)}.`;
+  if(G.daily){
+    const dd=LS('solcol.daily')||{wins:{},streak:0,best:0,last:null};
+    if(!dd.wins[G.daily]){
+      dd.wins[G.daily]={m:G.moves,t};
+      if(dd.last===G.daily){/* already counted */}
+      else{dd.streak=dd.last===prevDate(G.daily)?(dd.streak||0)+1:1;if(!dd.last||G.daily>dd.last)dd.last=G.daily}
+      dd.best=Math.max(dd.best||0,dd.streak);
+      LS('solcol.daily',dd);
+      txt+=` 🔥 Daily streak: ${dd.streak} day${dd.streak===1?'':'s'}.`;
+    }else txt+=' (Today\'s daily was already counted.)';
+  }
+  removeSave(G.slot);
+  $('winText').textContent=txt;
+  $('win').classList.remove('hidden');confetti();sfx('win');buzz([40,60,40,60,90]);
 }
 function confetti(){
   const w=$('win');
@@ -455,31 +753,101 @@ function confetti(){
     w.appendChild(e);setTimeout(()=>e.remove(),5000);
   }
 }
-const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function hud(){
-  const t=G.started?Math.floor(((G.won?G.tEnd:Date.now())-G.t0)/1000):0;
-  $('hud').textContent=`${G.moves} moves · ${fmt(t)}`;
-  $('title').textContent=G.def.name;
+  $('hud').textContent=`${G.moves} moves · ${fmt(elapsed(G))}`;
+  $('title').textContent=G.def.name+(G.daily?' · Daily':'');
+}
+
+// act(): run one player action, then redraw, play feedback, check for a win, stuck positions and auto-finish.
+function act(fn,o={}){
+  if(!G)return;
+  G.fx=null;G.hint=null;hideMsg();
+  const before=G.moves;
+  fn();
+  render();
+  if(G.fx){sfx(G.fx);if(!o.quiet)buzz(G.fx==='found'?14:7)}
+  if(!G.won&&G.def.win(G)){G.won=true;onWin();hud();return}
+  if(G.moves!==before){
+    G.seen.add(sig(G));
+    if(!o.quiet)postMove();
+  }
+  hud();schedSave();
+}
+function postMove(){
+  if(G.won||G.finishing)return;
+  if(S.autofinish&&canFinish(G)){toast('Finishing the game… tap to stop');runAuto(true);return}
+  if(!usefulMoves(G).length)showMsg(STUCK);
+}
+function undo(){
+  if(!G||G.won||!G.undo.length)return;
+  G.finishing=0;
+  restoreSnap(G,G.undo.pop());
+  G.sel=null;G.hint=null;hideMsg();G.seen.add(sig(G));
+  sfx('undo');render();hud();schedSave();
+}
+// Auto: one undo step no matter how many cards it moves. withDraws also turns over the stock (used to finish).
+function runAuto(withDraws){
+  if(G.won||G.def.noAuto||G.finishing)return false;
+  const token=++finishToken;G.finishing=token;const mark=G.undo.length;let n=0;G.noProg=0;
+  const step=()=>{
+    if(!G||G.finishing!==token)return;
+    let moved=false;
+    act(()=>{moved=withDraws?finishStep(G):autoStep(G)},{quiet:true});
+    G.undo.length=Math.min(G.undo.length,mark+1);
+    if(moved)n++;
+    if(moved&&!G.won){setTimeout(step,70)}
+    else{
+      if(G.finishing===token)G.finishing=0;
+      if(!n&&!withDraws)toast('No cards can go to the foundations yet');
+      if(!G.won)postMove();
+    }
+  };
+  step();return true;
+}
+function auto(){
+  if(!G||G.won)return;
+  if(G.def.noAuto){toast('Auto is not used in this game. Try Hint.');return}
+  if(G.finishing){G.finishing=0;return}
+  G.sel=null;runAuto(false);
+}
+function hint(){
+  if(!G||G.won)return;
+  if(G.finishing){G.finishing=0;return}
+  G.sel=null;hideMsg();
+  const m=usefulMoves(G).sort((a,b)=>b.score-a.score);
+  if(!m.length){G.hint=null;render();showMsg(STUCK);return}
+  const s=sig(G);
+  if(G.hintSig===s)G.hintIdx=(G.hintIdx+1)%m.length;else{G.hintSig=s;G.hintIdx=0}
+  const best=m[G.hintIdx];
+  G.hint=best.taps;render();toast(moveText(G,best));
+  clearTimeout(hintT);hintT=setTimeout(()=>{if(G&&G.hint){G.hint=null;render()}},3200);
 }
 
 /* ---------- rendering ---------- */
+let toastT=0;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hidden'),2200)}
+function showMsg(t){$('msgText').textContent=t;$('msg').classList.remove('hidden')}
+function hideMsg(){$('msg').classList.add('hidden')}
 function slotLabel(p){
   if(p.kind==='stock')return G.extra.redeals!==undefined?'↻'+G.extra.redeals:(G.def.recycle?'↻':'');
   return p.label||'';
 }
 function render(){
   const b=$('board'),W=b.clientWidth,H=b.clientHeight,D=G.def;
+  const L=D.place?D.place(G,W/H>1.25):{cols:D.cols,vu:D.vu||5};
   const pad=Math.max(4,Math.round(W*.012));
-  let pitch=Math.min((W-2*pad)/D.cols,112);
+  let pitch=Math.min((W-2*pad)/L.cols,112);
   let cw=Math.floor(pitch*.92);
-  const hcw=Math.floor(((H-2*pad)/(D.vu||5))/1.4);
+  const hcw=Math.floor(((H-2*pad)/L.vu)/1.4);
   if(hcw<cw){cw=Math.max(hcw,24);pitch=cw/.92}
   const ch=Math.floor(cw*1.4);
-  const ox=(W-pitch*D.cols)/2+(pitch-cw)/2,rowH=ch*1.12;
+  const ox=(W-pitch*L.cols)/2+(pitch-cw)/2,rowH=ch*1.12;
   b.style.setProperty('--cw',cw+'px');b.classList.toggle('big',cw>=46);
+  const hl=G.hint||[];
   const card=(c,p,i,x,y)=>{
-    const cls=[c.up?(red(c.s)?'red':'black'):'down'];
+    const cls=[c.up?'c'+c.s:'down'];
     if(G.sel&&G.sel.pid===p.id&&i>=G.sel.idx)cls.push('sel');
+    if(hl.some(h=>h[0]===p.id&&h[1]>=0&&i>=h[1]))cls.push('hint');
     if(p.cov&&covered(G,p))cls.push('blocked');
     const inner=c.up?`<span class="tl">${RK[c.r]}${SUIT[c.s]}</span><span class="ct">${SUIT[c.s]}</span>`:'';
     const badge=(p.kind==='stock'||p.kind==='reserve')&&i===p.cards.length-1&&p.cards.length>1?`<span class="count">${p.cards.length}</span>`:'';
@@ -488,7 +856,8 @@ function render(){
   let h='';
   for(const p of G.piles){
     if(p.noslot)continue;
-    h+=`<div class="slot" data-p="${p.id}" data-i="-1" style="left:${ox+p.x*pitch}px;top:${pad+p.y*rowH}px;width:${cw}px;height:${ch}px">${slotLabel(p)}</div>`;
+    const hot=hl.some(q=>q[0]===p.id&&q[1]===-1)?' hint':'';
+    h+=`<div class="slot${hot}" data-p="${p.id}" data-i="-1" style="left:${ox+p.x*pitch}px;top:${pad+p.y*rowH}px;width:${cw}px;height:${ch}px">${slotLabel(p)}</div>`;
   }
   for(const p of G.piles){
     const n=p.cards.length;if(!n)continue;
@@ -500,7 +869,7 @@ function render(){
     }else{
       const dU=Math.max(cw*.3,15),dD=Math.max(cw*.12,6);
       let need=0;for(let i=0;i<n-1;i++)need+=p.cards[i].up?dU:dD;
-      const avail=H-y0-ch-pad,sc=need>avail&&avail>20?Math.max(.45,avail/need):1;
+      const avail=p.fanSpan?(p.fanSpan*rowH-ch-6):(H-y0-ch-pad),sc=need>avail&&avail>20?Math.max(.45,avail/need):1;
       let y=y0;
       for(let i=0;i<n;i++){h+=card(p.cards[i],p,i,x0,y);y+=(p.cards[i].up?dU:dD)*sc}
     }
@@ -508,36 +877,236 @@ function render(){
   b.innerHTML=h;
 }
 
-/* ---------- UI wiring ---------- */
-function showMenu(){
-  const l=$('list');let h='';
-  for(const k of ORDER){
-    const g=GAMES[k],s=stats[k]||{p:0,w:0};
-    h+=`<button data-k="${k}"><b>${g.name}</b><span>${g.desc}</span><em>Won ${s.w} of ${s.p}${s.best!==undefined?' · best '+fmt(s.best):''}</em></button>`;
-  }
-  l.innerHTML=h;$('menu').classList.remove('hidden');
+/* ---------- settings, sound, vibration ---------- */
+const DEF_S={fourColor:false,largeText:false,felt:'green',back:'blue',sound:true,haptics:true,autofinish:true};
+const FELTS={green:['#0f7a3c','#0a4f27'],blue:['#2f78bd','#17426e'],red:['#a8433f','#6b1f1f'],charcoal:['#555b64','#25282d']};
+const BACKS={blue:['#1b4f9c','#2f6bc2'],red:['#a21c1c','#c94040'],purple:['#5b2c8c','#7b45b3'],teal:['#0e6e6e','#1b9a9a']};
+let S=Object.assign({},DEF_S,LS('solcol.settings')||{});
+function applySettings(){
+  const r=document.documentElement,f=FELTS[S.felt]||FELTS.green,b=BACKS[S.back]||BACKS.blue;
+  r.classList.toggle('fc',!!S.fourColor);r.classList.toggle('lg',!!S.largeText);
+  r.style.setProperty('--f1',f[0]);r.style.setProperty('--f2',f[1]);r.style.setProperty('--b1',b[0]);r.style.setProperty('--b2',b[1]);
 }
+function renderSettings(){
+  const sw=(k,label,sub)=>`<div class="row"><div>${label}<small>${sub||''}</small></div><button class="pill ${S[k]?'on':''}" data-set="${k}" data-val="${S[k]?0:1}">${S[k]?'On':'Off'}</button></div>`;
+  const ch=(k,label,opts)=>`<div class="row col"><div>${label}</div><div class="chips">${Object.keys(opts).map(o=>`<button class="chip ${S[k]===o?'on':''}" data-set="${k}" data-val="${o}"><i style="background:${opts[o][0]}"></i>${o}</button>`).join('')}</div></div>`;
+  $('setList').innerHTML=
+    ch('felt','Table colour',FELTS)+ch('back','Card back',BACKS)+
+    sw('fourColor','Four-colour suits','Diamonds blue, clubs green')+
+    sw('largeText','Large card text','Bigger ranks and suits on the cards')+
+    sw('sound','Sound')+sw('haptics','Vibration')+
+    sw('autofinish','Finish the game for me','Plays out the rest automatically once it can no longer be lost')+
+    `<div class="row"><div>Statistics<small>Wins, games played and best times</small></div><button class="pill" id="resetStats">Reset</button></div>`;
+}
+let AC=null;
+function tone(f,d,type='triangle',vol=.07,at=0,f2){
+  const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);
+}
+function sfx(k){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    if(k==='move')tone(520,.06,'triangle',.07,0,300);
+    else if(k==='found'){tone(660,.08,'sine',.08);tone(880,.1,'sine',.08,.07)}
+    else if(k==='deal'){tone(420,.04);tone(400,.04,'triangle',.06,.05);tone(380,.04,'triangle',.06,.1)}
+    else if(k==='undo')tone(330,.08,'triangle',.06,0,220);
+    else if(k==='error')tone(150,.12,'square',.04);
+    else if(k==='win')[523,659,784,1047].forEach((f,i)=>tone(f,.28,'sine',.09,i*.13));
+  }catch(e){}
+}
+function buzz(p){
+  if(!S.haptics)return;
+  try{
+    const b=window.SolBridge;
+    if(Array.isArray(p)){let t=0;p.forEach((ms,i)=>{if(i%2===0)setTimeout(()=>{if(b&&b.vibrate)b.vibrate(ms);else if(navigator.vibrate)navigator.vibrate(ms)},t);t+=ms})}
+    else if(b&&b.vibrate)b.vibrate(p);else if(navigator.vibrate)navigator.vibrate(p);
+  }catch(e){}
+}
+
+/* ---------- updates (Android app only) ---------- */
+const REPO='Orangitaz/OrangitazSolitaire',APK_FALLBACK='https://github.com/'+REPO+'/releases/latest/download/Solitaire.apk';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function appVer(){try{const b=window.SolBridge;return b&&b.versionCode?{code:+b.versionCode(),name:String(b.versionName())}:null}catch(e){return null}}
+let UPD=null;
+function renderVer(extra){
+  const v=appVer();
+  if(extra===undefined&&UPD)extra=`<b>Update ${esc(UPD.name)} available</b> — <a id="dl" data-url="${esc(UPD.url)}">Download</a>`;
+  $('ver').innerHTML=(v?`Version ${esc(v.name)}`:'Web version')+(extra?' · '+extra:v?' · <a id="chk">Check for updates</a>':'');
+  const c=$('chk');if(c)c.onclick=()=>checkUpdate(true);
+  const d=$('dl');if(d)d.onclick=()=>openExternal(d.dataset.url);
+}
+function openExternal(u){try{if(window.SolBridge&&SolBridge.openUrl)SolBridge.openUrl(u);else window.open(u,'_blank')}catch(e){}}
+async function checkUpdate(manual){
+  const me=appVer();if(!me)return;
+  if(manual)renderVer('Checking…');
+  try{
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+    const res=await fetch('https://api.github.com/repos/'+REPO+'/releases/tags/latest',{cache:'no-store',signal:ctl.signal});
+    clearTimeout(to);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const j=await res.json(),body=String(j.body||'');
+    const code=+((/versionCode:\s*(\d+)/.exec(body)||[])[1]||0),name=(/versionName:\s*([\w.]+)/.exec(body)||[])[1]||'';
+    const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name||'')&&/^https:\/\/github\.com\//.test(x.browser_download_url||''));
+    LS('solcol.lastcheck',Date.now());
+    if(code>me.code){UPD={name:name||String(code),url:a?a.browser_download_url:APK_FALLBACK};renderVer();if(!manual)toast('A new version is available. See the menu.')}
+    else{UPD=null;renderVer(manual?'Up to date · <a id="chk">Check again</a>':undefined)}
+  }catch(e){renderVer(manual?'Couldn\'t check for updates · <a id="chk">Try again</a>':undefined)}
+}
+
+/* ---------- menu ---------- */
+function streakNow(){const dd=LS('solcol.daily');if(!dd||!dd.last)return 0;const t=today();return(dd.last===t||dd.last===prevDate(t))?(dd.streak||0):0}
+function showMenu(){
+  const date=today(),dk=dailyKey(date),dd=LS('solcol.daily')||{},won=dd.wins&&dd.wins[date],sv=loadSlot('daily'),st=streakNow();
+  $('daily').innerHTML=`<b>📅 Daily deal: ${GAMES[dk].name}</b><span>${won?'✓ Solved today':sv&&sv.daily===date?'In progress':'Not played yet'}${st?` · 🔥 ${st}-day streak`:''}${dd.best>1?` · best ${dd.best}`:''}</span>`;
+  let h='';
+  for(const k of ORDER){
+    const g=GAMES[k],s=stats[k]||{p:0,w:0},prog=hasSave(k);
+    h+=`<div class="g"><button class="main" data-k="${k}"><b>${g.name}</b><span>${g.desc}</span><em>${prog?'<i>In progress</i> · ':''}Won ${s.w} of ${s.p}${s.best!==undefined?' · best '+fmt(s.best):''}</em></button>${prog?`<button class="nw" data-new="${k}">New</button>`:''}</div>`;
+  }
+  $('list').innerHTML=h;
+  renderVer();
+  $('menu').classList.remove('hidden');
+}
+const closeSheets=()=>{for(const id of ['menu','settings'])$(id).classList.add('hidden')};
 $('list').addEventListener('click',e=>{
+  const n=e.target.closest('[data-new]');
+  if(n){closeSheets();openGame(n.dataset.new,{fresh:true});return}
   const t=e.target.closest('[data-k]');if(!t)return;
-  $('menu').classList.add('hidden');start(t.dataset.k);
+  closeSheets();openGame(t.dataset.k);
 });
-$('board').addEventListener('click',e=>{
-  const t=e.target.closest('[data-p]');
-  if(!t){if(G.sel){G.sel=null;render()}return}
-  act(()=>click(+t.dataset.p,+t.dataset.i));
+$('daily').addEventListener('click',()=>{const d=today();closeSheets();openGame(dailyKey(d),{daily:d})});
+$('mNew').addEventListener('click',()=>{closeSheets();newDeal()});
+$('mRestart').addEventListener('click',()=>{closeSheets();restart()});
+$('mSettings').addEventListener('click',()=>{renderSettings();$('settings').classList.remove('hidden')});
+$('bClose').addEventListener('click',closeSheets);
+$('sClose').addEventListener('click',()=>$('settings').classList.add('hidden'));
+for(const id of ['menu','settings'])$(id).addEventListener('click',e=>{if(e.target===$(id))$(id).classList.add('hidden')});
+$('setList').addEventListener('click',e=>{
+  if(e.target.id==='resetStats'){
+    const b=e.target;
+    if(b.dataset.ok){stats={};LS('solcol.stats',stats);LS('solcol.daily',{wins:{},streak:0,best:0,last:null});b.textContent='Done';b.dataset.ok=''}
+    else{b.dataset.ok='1';b.textContent='Tap to confirm'}
+    return;
+  }
+  const b=e.target.closest('[data-set]');if(!b)return;
+  const v=b.dataset.val;S[b.dataset.set]=v==='1'?true:v==='0'?false:v;
+  LS('solcol.settings',S);applySettings();renderSettings();if(G)render();
 });
 $('bUndo').addEventListener('click',undo);
-$('bNew').addEventListener('click',()=>start(G.key));
-$('bRestart').addEventListener('click',()=>start(G.key,G.seed,false));
+$('bHint').addEventListener('click',hint);
 $('bAuto').addEventListener('click',auto);
-$('bGames').addEventListener('click',showMenu);
-$('bClose').addEventListener('click',()=>$('menu').classList.add('hidden'));
-$('wNew').addEventListener('click',()=>start(G.key));
+$('bMenu').addEventListener('click',showMenu);
+$('wNew').addEventListener('click',()=>{$('win').classList.add('hidden');if(G.daily)showMenu();else newDeal()});
 $('wGames').addEventListener('click',()=>{$('win').classList.add('hidden');showMenu()});
-window.addEventListener('resize',()=>{if(G)render()});
-setInterval(()=>{if(G&&!G.won&&G.started)hud()},1000);
+$('msgUndo').addEventListener('click',()=>{hideMsg();undo()});
+$('msgNew').addEventListener('click',()=>{hideMsg();newDeal()});
 
-start(GAMES[LS('solcol.last')]?LS('solcol.last'):'klondike1');
+/* ---------- board input: tap and drag ---------- */
+const board=$('board');
+let drag=null,noClickUntil=0;
+board.addEventListener('contextmenu',e=>e.preventDefault());
+board.addEventListener('click',e=>{
+  if(performance.now()<noClickUntil||!G)return;
+  if(G.finishing){G.finishing=0;return}
+  const t=e.target.closest('[data-p]');
+  if(!t){if(G.sel){G.sel=null;render()}hideMsg();return}
+  act(()=>click(G,+t.dataset.p,+t.dataset.i));
+});
+board.addEventListener('pointerdown',e=>{
+  if(!G||G.won||G.finishing||(e.pointerType==='mouse'&&e.button!==0))return;
+  const t=e.target.closest('.card[data-p]');
+  if(!t||G.def.click||!G.def.pick)return;
+  const pid=+t.dataset.p,idx=+t.dataset.i,p=G.piles[pid];
+  if(p.kind==='stock')return;
+  const c=p.cards[idx];
+  if(!c||!c.up||!G.def.pick(G,p,idx))return;
+  drag={pid,idx,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false};
+});
+function startDrag(){
+  const els=[...board.querySelectorAll('.card[data-p="'+drag.pid+'"]')].filter(el=>+el.dataset.i>=drag.idx);
+  if(!els.length){drag=null;return false}
+  G.sel=null;
+  const box=document.createElement('div');
+  box.id='ghosts';box.className=board.className;box.style.setProperty('--cw',board.style.getPropertyValue('--cw'));
+  drag.rects=els.map(el=>el.getBoundingClientRect());
+  els.forEach((el,k)=>{
+    const g=el.cloneNode(true),r=drag.rects[k];
+    g.classList.remove('sel','hint');g.classList.add('ghost');
+    g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';g.style.height=r.height+'px';
+    box.appendChild(g);el.style.visibility='hidden';
+  });
+  document.body.appendChild(box);
+  drag.box=box;drag.els=els;drag.dx=0;drag.dy=0;drag.on=true;
+  return true;
+}
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+  if(!drag.on){if(dx*dx+dy*dy<64||!startDrag())return}
+  drag.dx=dx;drag.dy=dy;drag.box.style.transform='translate('+dx+'px,'+dy+'px)';
+});
+function dropTarget(d,px,py){
+  const sp=G.piles[d.pid],cs=sp.cards.slice(d.idx),r0=d.rects[0];
+  const gr={l:r0.left+d.dx,t:r0.top+d.dy,r:r0.right+d.dx,b:r0.bottom+d.dy},area=r0.width*r0.height;
+  let best=null,bs=0;
+  for(const dp of G.piles){
+    if(dp.id===d.pid||dp.kind==='stock'||dp.kind==='waste'||!G.def.drop(G,cs,dp,sp))continue;
+    let L=1e9,T=1e9,R=-1e9,B=-1e9;
+    board.querySelectorAll('[data-p="'+dp.id+'"]').forEach(el=>{const r=el.getBoundingClientRect();L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom)});
+    if(L>R)continue;
+    const ov=Math.max(0,Math.min(gr.r,R)-Math.max(gr.l,L))*Math.max(0,Math.min(gr.b,B)-Math.max(gr.t,T));
+    const inside=px>=L&&px<=R&&py>=T&&py<=B;
+    if(ov<area*.15&&!inside)continue;
+    const sc=ov+(inside?1e6:0);
+    if(sc>bs){bs=sc;best=dp.id}
+  }
+  return best;
+}
+function endDrag(d){d.box.remove();d.els.forEach(el=>el.style.visibility='')}
+window.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(!d.on)return;
+  noClickUntil=performance.now()+350;
+  const tgt=dropTarget(d,e.clientX,e.clientY);
+  endDrag(d);
+  if(tgt!==null)act(()=>{tryMove(G,d.pid,d.idx,tgt)});
+});
+window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){if(drag.on)endDrag(drag);drag=null}});
+
+/* ---------- app plumbing ---------- */
+window.saveNow=saveNow;
+window.onAndroidBack=function(){
+  for(const id of ['settings','menu','win'])if(!$(id).classList.contains('hidden')){$(id).classList.add('hidden');return true}
+  if(G&&(G.sel||G.hint)){G.sel=null;G.hint=null;hideMsg();render();return true}
+  return false;
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')window.onAndroidBack()});
+document.addEventListener('visibilitychange',()=>{
+  if(!G)return;
+  if(document.hidden){saveNow();if(G.started&&!G.won&&!G.paused)G.paused=Date.now()}
+  else if(G.paused){G.t0+=Date.now()-G.paused;G.paused=0}
+});
+window.addEventListener('pagehide',saveNow);
+window.addEventListener('resize',()=>{if(G)render()});
+setInterval(()=>{if(G&&!G.won&&G.started&&!G.paused)hud()},1000);
+
+applySettings();
+(function boot(){
+  const slot=LS('solcol.last')||'klondike1';
+  if(slot==='daily'){
+    const sv=loadSlot('daily'),d=today();
+    if(sv&&sv.daily===d){openGame(sv.key,{daily:d});return}
+    openGame('klondike1');return;
+  }
+  openGame(GAMES[slot]?slot:'klondike1');
+})();
+renderVer();
+if(appVer()){const last=LS('solcol.lastcheck')||0;if(Date.now()-last>6*3600*1000)setTimeout(()=>checkUpdate(false),2500)}
 </script>
 </body>
 </html>

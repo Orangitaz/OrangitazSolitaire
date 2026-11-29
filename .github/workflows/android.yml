@@ -59,6 +59,9 @@ jobs:
         with:
           tag_name: latest
           name: Latest APK
-          body: Solitaire collection. Download Solitaire.apk and install it on your Android device.
+          body: |
+            Solitaire collection for Android. Download Solitaire.apk and install it.
+            versionCode: ${{ github.run_number }}
+            versionName: 1.0.${{ github.run_number }}
           files: Solitaire.apk
           make_latest: true
